@@ -7,7 +7,7 @@
     { "date": "17", "dow": "TUE", "time": "19:00", "title": "歌枠", "kind": "sing" },
     { "date": "18", "dow": "WED", "off": "おやすみ" },
     { "date": "19", "dow": "THU", "off": "おやすみ" },
-    { "date": "20", "dow": "FRI", "time": "19:00", "title": "歌枠", "kind": "sing" },
+    { "date": "20", "dow": "FRI", "time": "12:00", "title": "歌枠／20:00〜 DQ6 モンスターコンプ企画 #12", "kind": "sing" },
     { "date": "21", "dow": "SAT", "off": "おやすみ" },
     { "date": "22", "dow": "SUN", "off": "未定" }
   ]
