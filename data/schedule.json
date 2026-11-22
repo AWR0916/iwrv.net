@@ -1,14 +1,14 @@
 {
-  "period": "2026年11月3週",
-  "range": "2026.11.16 — 11.22",
-  "note": "",
+  "period": "2026年11月4週",
+  "range": "2026.11.23 — 11.29",
+  "note": "火・水・金・日は基本おやすみ。作業が順調なら突発配信あり",
   "days": [
-    { "date": "16", "dow": "MON", "time": "21:00", "title": "AlternativeRadio #36", "genre": "ラジオ番組", "kind": "radio" },
-    { "date": "17", "dow": "TUE", "time": "19:00", "title": "歌枠", "kind": "sing" },
-    { "date": "18", "dow": "WED", "off": "おやすみ" },
-    { "date": "19", "dow": "THU", "off": "おやすみ" },
-    { "date": "20", "dow": "FRI", "time": "12:00", "title": "歌枠／20:00〜 DQ6 モンスターコンプ企画 #12", "kind": "sing" },
-    { "date": "21", "dow": "SAT", "off": "おやすみ" },
-    { "date": "22", "dow": "SUN", "off": "未定" }
+    { "date": "23", "dow": "MON", "time": "21:00", "title": "AlternativeRadio #37", "genre": "ラジオ番組", "kind": "radio" },
+    { "date": "24", "dow": "TUE", "off": "基本おやすみ" },
+    { "date": "25", "dow": "WED", "off": "基本おやすみ" },
+    { "date": "26", "dow": "THU", "off": "おやすみ" },
+    { "date": "27", "dow": "FRI", "off": "基本おやすみ" },
+    { "date": "28", "dow": "SAT", "time": "22:00", "title": "ライドリFC限定配信", "kind": "sp" },
+    { "date": "29", "dow": "SUN", "off": "基本おやすみ" }
   ]
 }
