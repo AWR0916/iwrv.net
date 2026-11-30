@@ -1,14 +1,53 @@
 {
   "period": "2026年12月1週",
   "range": "2026.11.30 — 12.06",
-  "note": "",
   "days": [
-    { "date": "30", "dow": "MON", "time": "21:00", "title": "AlternativeRadio #38", "genre": "ラジオ番組", "kind": "radio" },
-    { "date": "1", "dow": "TUE", "time": "18:00", "title": "楽歌の城攻め見聞録 #4 前橋城編 公開", "genre": "動画", "kind": "vlog" },
-    { "date": "2", "dow": "WED", "off": "おやすみ" },
-    { "date": "3", "dow": "THU", "off": "おやすみ" },
-    { "date": "4", "dow": "FRI", "time": "20:00", "title": "ドラゴンクエストモンスターズ4 初見プレイ #1", "kind": "game" },
-    { "date": "5", "dow": "SAT", "time": "18:30", "title": "黒切名呼爆誕歌枠リレー", "kind": "sing" },
-    { "date": "6", "dow": "SUN", "time": "17:00", "title": "V-MUGEN FES 2026", "kind": "sp" }
+    {
+      "date": "30",
+      "dow": "MON",
+      "time": "21:00",
+      "title": "AlternativeRadio #38",
+      "genre": "ラジオ番組テスト",
+      "kind": "radio"
+    },
+    {
+      "date": "1",
+      "dow": "TUE",
+      "time": "18:00",
+      "title": "楽歌の城攻め見聞録 #4 前橋城編 公開",
+      "genre": "動画",
+      "kind": "vlog"
+    },
+    {
+      "date": "2",
+      "dow": "WED",
+      "off": "おやすみ"
+    },
+    {
+      "date": "3",
+      "dow": "THU",
+      "off": "おやすみ"
+    },
+    {
+      "date": "4",
+      "dow": "FRI",
+      "time": "20:00",
+      "title": "ドラゴンクエストモンスターズ4 初見プレイ #1",
+      "kind": "game"
+    },
+    {
+      "date": "5",
+      "dow": "SAT",
+      "time": "18:30",
+      "title": "黒切名呼爆誕歌枠リレー",
+      "kind": "sing"
+    },
+    {
+      "date": "6",
+      "dow": "SUN",
+      "time": "17:00",
+      "title": "V-MUGEN FES 2026",
+      "kind": "sp"
+    }
   ]
 }
