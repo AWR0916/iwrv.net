@@ -1,0 +1,51 @@
+content:
+  - name: schedule
+    label: 今週の番組表
+    type: file
+    path: data/schedule.json
+    format: json
+    fields:
+      - name: period
+        label: 週の名前（例：2026年12月1週）
+        type: string
+      - name: range
+        label: 期間（例：2026.11.30 — 12.06）
+        type: string
+      - name: days
+        label: 7日分（月曜から日曜の順）
+        type: object
+        list: true
+        fields:
+          - name: date
+            label: 日（例：30）
+            type: string
+          - name: dow
+            label: 曜日
+            type: select
+            options:
+              values: [MON, TUE, WED, THU, FRI, SAT, SUN]
+          - name: time
+            label: 開始時刻（例：21:00）※おやすみの日は空欄
+            type: string
+          - name: title
+            label: 番組名 ※おやすみの日は空欄
+            type: string
+          - name: genre
+            label: ジャンル（任意）
+            type: string
+          - name: kind
+            label: カテゴリ ※おやすみの日は空欄
+            type: select
+            options:
+              values: [radio, sing, act, game, vlog, sp]
+          - name: url
+            label: 待機所URL（任意・https://から）
+            type: string
+          - name: "off"
+            label: 放送がない日だけ記入（おやすみ／未定 など）
+            type: string
+
+  - name: updates
+    label: 更新情報（コード表示）
+    type: file
+    path: data/updates.json
