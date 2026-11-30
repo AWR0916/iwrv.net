@@ -101,6 +101,9 @@ def check_schedule(path, data):
             error(path, where, "放送の日なのに kind がありません")
         elif kind not in KINDS:
             error(path, where, f"kind「{kind}」は使えません（{'/'.join(KINDS)} のどれか）")
+        kind2 = day.get("kind2")  # 任意。2本立ての後半のカテゴリ（追加要件A Q-A2）
+        if kind2 not in (None, "") and kind2 not in KINDS:
+            error(path, where, f"kind2「{kind2}」は使えません（{'/'.join(KINDS)} のどれか）")
         url = day.get("url")
         if url not in (None, "") and not (isinstance(url, str) and url.startswith("https://")):
             error(path, where, f"url「{url}」が https:// で始まっていません")
