@@ -11,6 +11,7 @@
 - 調査時点: `main` の `802d527`（サイト更新 2026-11-30）。その後 `main` に Pages CMS の設定 `.pages.yml` が追加された（`bbb52f5` `cbeddeb`、2026-11-30）ので、「Pages CMS の現在の設定」で扱う
 - 改訂: 2026-11-30 責任者の回答（要確認 Q-01〜Q-12）を反映。「残すべき要素」を責任者の正式な表に差し替え。Q-01 の訂正により、お知らせサイネージを対象から外した
 - 改訂: 2026-11-30 責任者の決定（Pages CMS の保存先は `main` のまま、保存後の自動チェックで守る）により、移行計画に段階2bを追加し、R-04 の対策を更新
+- 改訂: 2026-11-30 Q-06 を (b) に決定（番組表の予備表示を X への案内に、更新情報の予備表示は古くなることを承知で残す）。段階3を段階2に統合
 - 改訂: 2026-11-30 Pages CMS テスト T7 の結果により、`schedule.json` の `note` を必須キーから外した（`merge` は使わない）。失敗通知の代替案（R-10）を追記
 
 この文書は分析と方針の下書きです。作成にあたって `index.html`、CSS、JavaScript、`data/`、`.pages.yml` は変更していません。
@@ -301,7 +302,7 @@ HTMLとCSSを知らない人でも、フォームから安全に中身を更新�
 **第1段階は (a) を採用し、予備表示の扱いを変えます。**
 
 1. 毎週変わる番組表と更新情報は、今の方式（JSON＋予備表示）を維持する。`site.js` と既存JSONの形をそのまま使え、改修が最も小さいため。
-2. 予備表示は「最新に保つ」から「古くなっても誤解を生まない内容にする」へ方針を変える案がある。例: 番組表の予備表示を「番組表を読み込めませんでした。最新情報はXをご覧ください」とXへのリンクにする（SEO上、番組表の文字がHTMLから消える代償がある）。**Q-06の回答により、Pages CMS のテスト後に決める。** それまでは現行どおり、予備表示をJSONと同じ内容に揃える。
+2. 予備表示は「最新に保つ」から「古くなっても誤解を生まない内容にする」へ方針を変える案がある。例: 番組表の予備表示を「番組表を読み込めませんでした。最新情報はXをご覧ください」とXへのリンクにする（SEO上、番組表の文字がHTMLから消える代償がある）。**決定（Q-06、2026-11-30）：** 番組表の予備表示（`#week` `#weekList`）は、週ごとの内容を書かず、Xへの案内に変える。NEXT ON AIR（`#nextOnAir`）は「最新の予定は X（@i_w_r_v）でお知らせしています」、期間（`#issueRange` `#weekPeriod`）は日付を消して「WEEKLY SCHEDULE」だけにする。更新情報の予備表示（`#updatesList`）は現状のまま残す。ただし Pages CMS では更新されないため、`data/updates.json` を変えるたびに古くなることを承知のうえで残す（責任者の決定）。
 3. 新規JSON（おすすめ動画、旅行記）は、予備表示を「現時点の内容」として一度だけ書き、以後は更新しない運用も選べる。旅行記カードは検索流入に関わるため、`travel/` `travel/castle/` の記事カードは当面HTML直書きのままにし、トップの「最新話」だけを `travel.json` から描画する案を推奨する。
 
 (b) は予備表示の二重管理を根本から無くせますが、静的構成の前提を変えること、ローカル確認の環境が増えることから、後の段階でのみ検討する選択肢とします（Q-03回答）。
@@ -490,7 +491,7 @@ R-10 の備えです。導入するかは、マージ後の最初の保存で失
 | Q-03 | Jekyll の Liquid（方式b）を将来の選択肢とするか | 後の段階でのみ検討する | 推奨 |
 | Q-04 | 自己紹介文と実績の変更頻度 | 実績だけ変える | 対象範囲、`works.json` |
 | Q-05 | おすすめ動画の件数 | 常に3件 | `recommend.json` |
-| Q-06 | 番組表の予備表示を案内文に変えるか | Pages CMS のテスト後に決める | 推奨2 |
+| Q-06 | 番組表の予備表示を案内文に変えるか | (b) に決定。番組表の予備表示（`#week` `#weekList` `#nextOnAir` `#issueRange` `#weekPeriod`）は日付を含まない X への案内に変える。AGENTS.md と CLAUDE.md の「予備表示を JSON と揃える」規則も同じプルリクエストで直す。更新情報の予備表示は現状のまま残すが、Pages CMS では更新されず古くなることを承知のうえで残す | 推奨2、段階2 |
 | Q-07 | Pages CMS のテスト | すでに導入済み（GitHub App を AWR0916 に導入、`main` に `.pages.yml` を設定中）。テストは専用ブランチで行う | Pages CMS の現在の設定、[テスト手順](cms-test-procedure.md) |
 | Q-08 | 編集する端末 | スマホからも | 非機能要件、REQ-010 |
 | Q-09 | `period` `note` を今後使うか | 使うかどうかに関わらず、キーは消さない（`site.js` が読む既存ファイルの形を保つため）。ただし `note` は T7 の結果により必須から外した | スキーマ案 |
@@ -508,9 +509,9 @@ R-10 の備えです。導入するかは、マージ後の最初の保存で失
 |---|---|---|---|
 | 0 | この要件定義書の承認 | `docs/site-editor/requirements.md` | 状態を Approved にする |
 | 1 | Pages CMS の検証。テスト用ブランチ `cms-test` で既存の `schedule.json` `updates.json` を保存して差分を確認する（`main` には入れない）。[テスト手順](cms-test-procedure.md) に従う | `cms-test` ブランチだけ | テスト手順の記録表がすべて埋まり、`.pages.yml` の直し方（`note` の追加か `merge` か、件数制限、入力検査）が決まる |
-| 2 | 既存2ファイルのフォーム編集を本番運用にする。編集手順書を作り、`SCHEDULE_UPDATE_v2.md` から案内する | `.pages.yml`（または自作アプリ）、手順書 | 責任者が手順書だけで1週分を更新できる（REQ-008） |
+| 2 | 既存2ファイルのフォーム編集を本番運用にする。Pages CMS 版の週次更新手順書を作り、`SCHEDULE_UPDATE_v2.md` から案内する。`.pages.yml` に必須・件数制限・`pattern` を入れる（テスト用ブランチ `cms-test-2` で試してから）。予備表示の扱い（Q-06、旧段階3）も同じプルリクエストで行う | `.pages.yml`、`docs/site-editor/weekly-update.md`、`SCHEDULE_UPDATE_v2.md`、`index.html` の `#week` `#weekList` `#nextOnAir` `#issueRange` `#weekPeriod`、`AGENTS.md` `CLAUDE.md` の予備表示の規則、`.github/scripts/check_site_data.py`（半角数字だけを許す修正） | 責任者が手順書だけで1週分を更新できる（REQ-008）。`cms-test-2` で、入力ミスが保存前に止まり、正しい入力が保存できる（テスト手順 8 で確認済み。空の1日は保存前に止まらず、保存後の検査で検知） |
 | 2b | 保存後の自動チェックを入れる。Pages CMS の保存先は `main` のままとし、`main` への push で `data/schedule.json` か `data/updates.json` が変わったとき（手動実行も可）、GitHub Actions でこの文書のスキーマに合っているかを検査する。Python の標準ライブラリだけで書き、新しいツールや外部サービスは増やさない。失敗は GitHub 標準の失敗メールで知らせる。段階1の結果（`note` を必須キーから外す）を反映した要件定義書と同じプルリクエストに入れる | `.github/workflows/check-site-data.yml` `.github/scripts/check_site_data.py` | 正しいデータ（`note` が無いものを含む）で成功し、`period` `range` `days` の欠落・`days` の件数違い・曜日の順番違い・放送の日の `time`（HH:MM）`title` `kind` の不備・`https://` 以外の `url`・`items` の6件以上・`date`（yyyy-MM-dd）`displayDate` `text` の不備で失敗し、場所と内容が日本語でログに出る |
-| 3 | 予備表示の扱いを決め（Q-06）、必要なら `index.html` の該当箇所だけを直す | `index.html` の予備表示部分 | 改修前後の差分が該当箇所だけ |
+| 3 | （段階2に統合。Q-06 は (b) に決定） | — | — |
 | 4 | `recommend.json` と `travel.json` を追加し、`site.js` に描画処理を足す。トップの `#radio` と `#doors` の最新話に適用 | `data/recommend.json` `data/travel.json` `assets/site.js` `index.html`（idの付与） | REQ-004〜006。残すべき要素8項目の確認、390px表示、リンク・画像パスの実在、GA4イベント名の確認 |
 | 5 | `works.json` を追加し、トップの企業向け帯と `business/` の数字に適用 | `data/works.json` `assets/site.js` `index.html` `business/index.html` | REQ-011 |
 | 6 | 必要に応じて方式(b)を再検討 | 未定 | Q-03（後の段階でのみ検討） |

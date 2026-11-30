@@ -13,11 +13,15 @@
 
 ## 週次スケジュールの更新
 
-手順は [SCHEDULE_UPDATE_v2.md](SCHEDULE_UPDATE_v2.md) に従います。変更するのは次の3つだけです。
+ふだんは責任者が Pages CMS で更新します（[docs/site-editor/weekly-update.md](docs/site-editor/weekly-update.md)）。AIが手元で更新するときは [SCHEDULE_UPDATE_v2.md](SCHEDULE_UPDATE_v2.md) に従います。変更するのは次の2つだけです。
 
 - `data/schedule.json`
 - `data/updates.json`
-- `index.html` の予備表示（`#issueRange` `#nextOnAir` `#weekPeriod` `#week` `#weekList` `#updatesList`）。ファイル全体を書き直さず、該当箇所だけ置き換える
+
+`index.html` の予備表示は、週ごとに直しません（2026-11-30 に決定。[要件定義書](docs/site-editor/requirements.md) Q-06）。
+
+- 番組表の予備表示（`#issueRange` `#nextOnAir` `#weekPeriod` `#week` `#weekList`）は、日付を含まない案内（「WEEKLY SCHEDULE」、Xへの案内）にしてあります。**今週の番組や日付に書き戻さないでください。**
+- 更新情報の予備表示（`#updatesList`）は、古くなることを承知で残しています。週次更新で直す必要はありません。
 
 `data/onair.json` と `images/onair/` は削除済みです。作り直さないでください。
 

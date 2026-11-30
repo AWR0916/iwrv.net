@@ -56,7 +56,7 @@
 - 依頼された範囲以外のリファクタリングを行いません。
 - 利用者が加えた変更を戻しません。`force push`、`reset --hard`、既存変更の巻き戻しを行いません。
 - 週次スケジュール画像を追加する場合は同じファイル名で上書きせず、週ごとに新しいファイル名を付けます。ブラウザキャッシュで古い画像が残るのを防ぐためです（現在の番組表は画像を使いません）。
-- 番組表は `data/schedule.json`、更新情報は `data/updates.json` を編集します。`index.html` 内の番組表と更新情報は読み込み失敗時の予備表示なので、JSONと同じ内容に揃えます。
+- 番組表は `data/schedule.json`、更新情報は `data/updates.json` を編集します。`index.html` 内の番組表と更新情報は読み込み失敗時の予備表示で、週ごとに直しません（2026-11-30 決定、`docs/site-editor/requirements.md` Q-06）。番組表の予備表示（`#issueRange` `#nextOnAir` `#weekPeriod` `#week` `#weekList`）は日付を含まない案内にしてあり、今週の番組や日付に書き戻しません。更新情報の予備表示（`#updatesList`）は、古くなることを承知で残しています。
 - `data/updates.json` には閲覧者に関係する更新だけを記載し、最大5件に保ちます。Analytics設定や内部的な文言調整は記載しません。
 - X APIと投稿埋め込み、VRoid Hubのiframe、Instagramを使用しません。いずれも不採用または撤去済みです。
 
