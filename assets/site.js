@@ -5,6 +5,7 @@
    - data/updates.json から更新情報を描画
    - data/recommend.json からおすすめ動画を描画
    - data/works.json から実績の数字を描画（トップと business/）
+   - data/travel.json から旅行記の最新話のリンクを差し替え（トップ #doors）
    - GA4 イベント送信
    DOM生成は textContent のみ。innerHTML へ外部データを流し込まないこと。
    ========================================================================= */
@@ -388,6 +389,22 @@
     }
   }
 
+  /* ---------------- 旅行記の最新話（data/travel.json） ----------------
+     トップ #doors の「読む」の a.door-sub（#travelLatest）の文字と href だけを差し替える。
+     path は /travel/ で始まり / で終わるものだけ（実在の確認は保存後の検査で行う） */
+  var TRAVEL_PATH = /^\/travel\/(?:[a-z0-9-]+\/)*$/;
+
+  function renderTravelLatest(data) {
+    var a = document.getElementById('travelLatest');
+    var latest = data && data.latest;
+    if (!a || !latest) return;
+    var name = String(latest.name || '').trim();
+    var path = String(latest.path || '').trim();
+    if (!name || !TRAVEL_PATH.test(path)) return;
+    a.textContent = '最新話：' + name;
+    a.href = path;
+  }
+
   /* ---------------- 記事ページ：動画のクリック再生 ---------------- */
   Array.prototype.forEach.call(document.querySelectorAll('.vid-facade'), function (btn) {
     btn.addEventListener('click', function () {
@@ -430,5 +447,8 @@
   }
   if (document.getElementById('worksTop') || document.getElementById('works')) {
     getJSON(base + 'data/works.json').then(renderWorks).catch(function () { /* 同上 */ });
+  }
+  if (document.getElementById('travelLatest')) {
+    getJSON(base + 'data/travel.json').then(renderTravelLatest).catch(function () { /* 同上 */ });
   }
 })();

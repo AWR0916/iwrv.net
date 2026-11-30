@@ -175,7 +175,8 @@ if(v==='l')document.documentElement.setAttribute('data-fontsize','l');}catch(e){
         <h3 class="door-verb">読む</h3>
         <p class="door-title"><a class="door-link" href="travel/" data-analytics-event="travel_index_click">旅行記「楽歌の城攻め見聞録」</a></p>
         <p class="door-text">城と城下町を半日で歩いた記録。道順、所要時間、食べたものまで載せています。</p>
-        <a class="door-sub" href="travel/castle/utsunomiya/" data-analytics-event="entrance_travel_latest_click">最新話：宇都宮城</a>
+        <!-- 最新話のリンク。data/travel.json を読めたときは文字とリンク先だけを差し替える。下は予備表示（要件定義書 追加要件D） -->
+        <a class="door-sub" id="travelLatest" href="travel/castle/utsunomiya/" data-analytics-event="entrance_travel_latest_click">最新話：宇都宮城</a>
       </div>
     </li>
     <li class="door">

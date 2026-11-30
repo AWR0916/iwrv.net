@@ -1,4 +1,4 @@
-"""data/schedule.json・data/updates.json・data/recommend.json・data/works.json の形を検査する。
+"""data/schedule.json・data/updates.json・data/recommend.json・data/works.json・data/travel.json の形を検査する。
 
 docs/site-editor/requirements.md の「データ構造（JSONスキーマ案）」に合わせている。
 Python の標準ライブラリだけを使う。問題があれば日本語で場所と内容を出し、終了コード1で終わる。
@@ -230,6 +230,26 @@ def check_works(path, data):
         error(path, "stats", f"トップに出す（top が true の）件はちょうど{WORKS_TOP_COUNT}件必要ですが、{top}件あります")
 
 
+TRAVEL_PATH_RE = re.compile(r"^/travel/(?:[a-z0-9-]+/)*$", re.ASCII)
+
+
+def check_travel(path, data, root):
+    """旅行記の最新話（要件定義書 追加要件D）。リンク先は実在する旅行記のページだけ。"""
+    if not isinstance(data, dict) or not isinstance(data.get("latest"), dict):
+        error(path, "一番外側", "キー「latest」（{ }）がありません")
+        return
+    latest = data["latest"]
+    if not is_text(latest.get("name")):
+        error(path, "latest", "name（回の名前）がありません")
+    page = latest.get("path")
+    if not is_text(page):
+        error(path, "latest", "path（リンク先）がありません")
+    elif not TRAVEL_PATH_RE.match(page):
+        error(path, "latest", f"path「{page}」は「/travel/」で始まり「/」で終わる形にしてください（例: /travel/castle/utsunomiya/）")
+    elif not os.path.isfile(os.path.join(root, page.strip("/"), "index.html")):
+        error(path, "latest", f"path「{page}」のページ（{page.strip('/')}/index.html）がありません。記事を公開してから選んでください")
+
+
 def main():
     root = sys.argv[1] if len(sys.argv) > 1 else "."
     schedule = load(root, "data/schedule.json")
@@ -244,11 +264,14 @@ def main():
     works = load(root, "data/works.json")
     if works is not None:
         check_works("data/works.json", works)
+    travel = load(root, "data/travel.json")
+    if travel is not None:
+        check_travel("data/travel.json", travel, root)
 
     if errors:
         print(f"\n検査で {len(errors)} 件の問題が見つかりました。")
         return 1
-    print("data/schedule.json・data/updates.json・data/recommend.json・data/works.json の検査に通りました。")
+    print("data/schedule.json・data/updates.json・data/recommend.json・data/works.json・data/travel.json の検査に通りました。")
     return 0
 
 
