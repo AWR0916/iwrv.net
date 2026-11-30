@@ -14,8 +14,9 @@ import sys
 
 DOWS = ["MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN"]
 KINDS = ["radio", "sing", "act", "game", "vlog", "sp"]
-TIME_RE = re.compile(r"^\d{2}:[0-5]\d$")
-DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+# \d は全角数字にも当てはまるため、半角の [0-9] だけを許す
+TIME_RE = re.compile(r"^[0-9]{2}:[0-5][0-9]$")
+DATE_RE = re.compile(r"^[0-9]{4}-[0-9]{2}-[0-9]{2}$")
 MAX_UPDATES = 5
 
 errors = []
