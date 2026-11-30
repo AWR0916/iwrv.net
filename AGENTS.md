@@ -48,6 +48,29 @@
 - 依頼されていないファイル（CSS、JavaScript、他のページなど）は書き戻しません。
 - 作業前に `git log` またはコミット履歴で直近の変更を確認し、自分以外の変更が残っていることを反映前にも確かめます。
 
+### 残すべき要素（消さない・古い内容に戻さない）
+
+`index.html` を変更・データ化・書き戻しするときも、次の9項目を消したり古い内容に戻したりしません。2026-09-20 の先祖返り事故をきっかけに作られた表です（経緯と詳細は `docs/site-editor/requirements.md`）。行番号は 2026-12-01（`7945a61`）時点の目安です。変更後は目印で探して確かめます。
+
+| # | 追加日 | 箇所 | 残すもの | 目印（行の目安） | データ化との関係 |
+| --- | --- | --- | --- | --- | --- |
+| 1 | 2026-09-17 | ナビ | `travel/`「旅行記」、`profile/`「藍・W・楽歌について」 | `#navMenu` 内（101–102行） | HTML に固定 |
+| 2 | 2026-09-17 | 自己紹介の下 | 「プロフィールを詳しく見る」→ `profile/` | `.profile-mini-more`（309行） | HTML に固定 |
+| 3 | 2026-10-05 | おすすめ動画・宇都宮城 | リンク先は記事 `/travel/castle/utsunomiya/`（YouTube 直リンクにしない） | `#recommendList`（予備表示は267行） | `data/recommend.json` の `href` で記事へ向ける。予備表示も記事へのリンクのまま |
+| 4 | 2026-10-07〜08 | 表紙 | 「YouTubeでチャンネル登録」ボタン（`?sub_confirmation=1`） | `.cover-actions`（143行） | HTML に固定 |
+| 5 | 2026-10-07〜08 | フッター | 「プライバシーポリシー」「Travel」「Profile」 | `footer.foot`（357–358、365行） | HTML に固定 |
+| 6 | 2026-10-07〜08 | スマホ固定ボタン | 「今週の放送を見る」→ `https://www.youtube.com/@i_w_r_v/streams` | `.sticky-cta`（372行） | HTML に固定 |
+| 7 | 2026-10-11 | 表紙の下 | 3つの入口 `#doors`（見る／読む／応援する） | `#doors`（160–191行） | 「読む」の最新話リンク `#travelLatest` の文字と `href` だけを `data/travel.json` で差し替える。ほかは HTML に固定 |
+| 8 | 2026-10-11 | 番組表の次 | 「ラジオ番組とおすすめ動画」`#radio` | `#radio`（227–280行） | おすすめ3件（`#recommendList` の中身）だけを `data/recommend.json` で差し替える。位置・見出し・AlternativeRadio の紹介・「このほか…」の一文は HTML に固定 |
+| 9 | 2026-11-30 | 番組表まわりの予備表示 | 日付を含まない X への案内（`#nextOnAir`「最新の予定は X（@i_w_r_v）でお知らせしています」、`#issueRange`「WEEKLY SCHEDULE」、`#weekPeriod` は空欄、`#week` `#weekList` は X への案内）。**今週の番組や日付に戻さない** | `#issueRange`（130行）、`#nextOnAir`（140行）、`#weekPeriod`（198行）、`#week`（211行）、`#weekList`（216行） | 表示は `data/schedule.json` から描く。予備表示は週ごとに直さない |
+
+### 旅行記の新しい回を公開するとき
+
+1. 記事ページ（`travel/castle/<城>/index.html` と画像）を追加するプルリクエストに、`.pages.yml` の「旅行記の最新話」のリンク先の選択肢（`/travel/castle/<城>/`）の追加を必ず含めます。`travel/castle/` の記事カードと「これから」、`travel/` の連載の説明、`sitemap.xml` も同じプルリクエストで直します。`data/travel.json` はここでは変えません。
+2. マージ後に、Pages CMS の「旅行記の最新話」で回の名前とリンク先を切り替え、Actions の「Site data check」が緑になることと、トップの「最新話」が新しい記事に飛ぶことを確かめます。
+
+詳しくは `docs/site-editor/requirements.md` の「旅行記の新しい回を公開するときの手順」に従います。
+
 ### 必須
 
 - 変更前に現在の `index.html` を確認します。CSSは `assets/site.css`、JavaScriptは `assets/site.js` に分かれており、全ページで共有しています。
