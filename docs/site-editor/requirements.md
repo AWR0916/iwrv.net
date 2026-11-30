@@ -359,11 +359,30 @@ HTMLとCSSを知らない人でも、フォームから安全に中身を更新�
 - 書き換えるのは `textContent`（「最新話：」＋ `name`）と `href`（`path`）だけ。`path` は `/travel/` で始まり `/` で終わり、`..` や `//` を含まないときだけ使う（実在の確認は保存後の検査で行う）
 - リンクは同じタブで開く（今と同じ）
 
-#### 第4話（前橋城）を公開するときの流れ
+#### 旅行記の新しい回を公開するときの手順
 
-1. 記事ページ `travel/castle/maebashi/index.html` を公開するプルリクエストで、`.pages.yml` のリンク先の選択肢に `/travel/castle/maebashi/` を足す（記事が無いうちに選べないようにするため）
-2. マージ後、Pages CMS の「旅行記の最新話」で、名前を「前橋城」、リンク先を `/travel/castle/maebashi/` にして保存する
-3. Actions の「Site data check」が緑になり、トップの「最新話：前橋城」が記事に飛ぶことを確かめる
+リンク先は選択式なので、記事ページの追加と選択肢の追加を必ず同じプルリクエストで行い、最新話の切り替えはそのマージ後に Pages CMS で行う（責任者の決定、2026-12-01）。リポジトリには記事追加の手順書が無いため、ここを正とし、段階7で AGENTS.md に載せる候補とする。
+
+**A. 記事ページを追加するプルリクエスト（1つにまとめる）**
+
+1. 記事ページ `travel/castle/<城>/index.html` と、記事の画像（`images/castle/<城>/`）を追加する
+2. `.pages.yml` の「旅行記の最新話」の「リンク先」の選択肢（`options.values`）に `/travel/castle/<城>/` を足す。**記事ページと選択肢の追加は、必ず同じプルリクエストに入れる**（記事が無いうちに選べないようにするため。逆に選択肢だけを先に足さない）
+3. 手で直す文言（データ化していない部分。R-D3）
+   - `travel/castle/index.html` の記事カードを1件足し、「これから」（次回予告）を次の回に直す
+   - `travel/index.html` の連載の説明（「第◯話 ◯◯城まで公開しています」）を直す
+4. `sitemap.xml` に新しいページの `<url>` を足す
+5. AGENTS.md の Required checks を行う（画像パスの実在と大文字・小文字、リンク切れ、幅390px など）
+6. この段階では `data/travel.json` を変えない（トップの「最新話」は、マージ後に切り替える）
+
+**B. マージ後に Pages CMS で行うこと**
+
+1. Pages CMS（ブランチ `main`）の「旅行記の最新話（トップの「読む」）」を開く
+2. 「回の名前」を新しい回の名前（例: 前橋城）にし、「リンク先」で `/travel/castle/<城>/` を選んで Save を押す
+3. Actions の「Site data check」が緑になることを確かめる（ページが無いと「記事を公開してから選んでください」で失敗する）
+4. `https://iwrv.net/` で、「読む」の「最新話：◯◯」が新しい記事に飛ぶことを確かめる
+5. 必要なら、更新情報（`data/updates.json`）に「旅行記「◯◯」を公開」を足す（最大5件）
+
+第4話（前橋城）の例: A で `travel/castle/maebashi/index.html` と選択肢 `/travel/castle/maebashi/` を同じプルリクエストに入れ、マージ後に B で名前「前橋城」・リンク先 `/travel/castle/maebashi/` を保存する。
 
 #### リスク
 
@@ -379,6 +398,12 @@ HTMLとCSSを知らない人でも、フォームから安全に中身を更新�
 |---|---|---|
 | Q-D1 | リンク先の選び方 | 選択式（今ある3つの記事）。新しい記事は、その記事を公開するプルリクエストで選択肢に足す |
 | Q-D2 | 表示の文言 | 今と同じ「最新話：」＋名前。名前だけを入力する |
+
+#### 確認の結果（2026-12-01）
+
+- 表示: 名前とリンク先を差し替えたデータで、変わるのは「読む」の `a.door-sub` の文字と `href` だけ。`#doors` のほかの部分・イベント名・同じタブで開く動きは元の HTML と同じ（残すべき要素 #7）。リンク先が不正なデータでは予備表示が残る。幅390pxで長い名前もカード内で折り返す
+- 保存後の検査: 正しいデータで成功し、まだ無いページ（`/travel/castle/maebashi/`）・形の違うパス・空の名前・`..` を含むパスで失敗した
+- Pages CMS（テスト用ブランチ `cms-test-travel`、`e4fdf62`）: リンク先の選択肢に3つの記事が並んだ。名前「忍城」・リンク先 `/travel/castle/oshi/` で保存でき、保存後の検査にも通った。名前を空にすると、保存前に「latest.name は必須です」と出て止まった
 
 ### `data/works.json`（新規・実績の数字）
 
@@ -705,7 +730,7 @@ R-10 の備えとして検討した案です。2026-11-30、`check-test` ブラ�
 | 4b | `travel.json` を追加し、トップの `#doors` の最新話のリンクだけに適用（追加要件D。記事カードは HTML のまま） | `data/travel.json` `assets/site.js` `index.html`（id の付与のみ）`.pages.yml` `.github/scripts/check_site_data.py` `.github/workflows/check-site-data.yml` | REQ-005〜006、REQ-034〜039 |
 | 5 | `works.json` を追加し、トップの企業向け帯と `business/` の数字に適用（追加要件C） | `data/works.json` `assets/site.js` `index.html` `business/index.html`（id の付与のみ）`.pages.yml` `.github/scripts/check_site_data.py` `.github/workflows/check-site-data.yml` | REQ-011、REQ-028〜033 |
 | 6 | 必要に応じて方式(b)を再検討 | 未定 | Q-03（後の段階でのみ検討） |
-| 7 | AGENTS.md に「残すべき要素」の正式な表を追加し、この要件定義書の「リポジトリ外で管理」の記述を AGENTS.md 参照に変える。**全段階の最後に行う** | `AGENTS.md` `docs/site-editor/requirements.md` | AGENTS.md に正式な表の8項目があり、要件定義書が AGENTS.md を参照している |
+| 7 | AGENTS.md に「残すべき要素」の正式な表を追加し、この要件定義書の「リポジトリ外で管理」の記述を AGENTS.md 参照に変える。あわせて、追加要件D の「旅行記の新しい回を公開するときの手順」を AGENTS.md に載せる（候補。リポジトリに記事追加の手順書が無いため）。**全段階の最後に行う** | `AGENTS.md` `docs/site-editor/requirements.md` | AGENTS.md に正式な表の8項目があり、要件定義書が AGENTS.md を参照している |
 
 各段階は別のブランチとプルリクエストに分け、AGENTS.md の Required checks を行ってから `main` に反映します。
 
