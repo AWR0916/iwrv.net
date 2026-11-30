@@ -179,4 +179,4 @@ content:
             type: select
             required: true
             options:
-              values: [/travel/castle/kawagoe/, /travel/castle/oshi/, /travel/castle/utsunomiya/]
+              values: [/travel/castle/kawagoe/, /travel/castle/oshi/, /travel/castle/utsunomiya/, /travel/castle/maebashi/]
