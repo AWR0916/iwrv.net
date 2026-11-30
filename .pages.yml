@@ -159,3 +159,24 @@ content:
         label: 「お仕事のご相談」の注記
         type: text
         required: true
+
+  - name: travel
+    label: 旅行記の最新話（トップの「読む」）
+    type: file
+    path: data/travel.json
+    format: json
+    fields:
+      - name: latest
+        label: 最新話
+        type: object
+        fields:
+          - name: name
+            label: 回の名前（「最新話：」の後ろに出ます。例：宇都宮城）
+            type: string
+            required: true
+          - name: path
+            label: リンク先（公開済みの記事から選ぶ。新しい記事は、その記事を公開するときに選択肢に足します）
+            type: select
+            required: true
+            options:
+              values: [/travel/castle/kawagoe/, /travel/castle/oshi/, /travel/castle/utsunomiya/]
