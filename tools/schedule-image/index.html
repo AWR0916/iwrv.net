@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- 告知画像を作るための隠しページ。検索させない。sitemap.xml に入れず、どこからもリンクしない（要件定義書 追加要件A） -->
+<meta name="robots" content="noindex, nofollow">
+<title>スケジュール画像の作成</title>
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Inter:wght@600;700&display=swap" rel="stylesheet">
+<style>
+  *{ box-sizing:border-box; }
+  body{ margin:0; background:#EFEADE; color:#23201A; font-family:"Noto Sans JP", system-ui, sans-serif; line-height:1.7; }
+  main{ max-width:1000px; margin:0 auto; padding:20px 16px 48px; }
+  h1{ font-size:1.25rem; margin:0 0 4px; }
+  .lead{ margin:0 0 16px; font-size:.92rem; color:#565048; }
+  .bar{ display:flex; flex-wrap:wrap; gap:12px; align-items:center; margin:0 0 14px; }
+  button{ font:inherit; font-weight:700; font-size:1rem; padding:12px 22px; border:0; border-radius:4px; background:#23201A; color:#F5F1E8; cursor:pointer; min-height:48px; }
+  button:disabled{ opacity:.45; cursor:default; }
+  .status{ font-size:.9rem; color:#565048; }
+  .status.warn{ color:#A34B4B; font-weight:700; }
+  .preview{ display:block; width:100%; height:auto; border:1px solid #D8D0BE; background:#F5F1E8; }
+  .note{ font-size:.86rem; color:#565048; margin-top:10px; }
+  canvas{ display:none; }
+</style>
+</head>
+<body>
+<main>
+  <h1>スケジュール画像の作成（X告知用）</h1>
+  <p class="lead">サイトの番組表（data/schedule.json）から、1920×1080 の画像を作ります。</p>
+  <div class="bar">
+    <button type="button" id="download" disabled>PNGをダウンロード</button>
+    <span class="status" id="status" role="status">読み込み中…</span>
+  </div>
+  <img class="preview" id="preview" alt="スケジュール画像のプレビュー" hidden>
+  <p class="note">ダウンロードできない端末では、上の画像を長押しして保存してください。</p>
+  <canvas id="canvas" width="1920" height="1080"></canvas>
+</main>
+<script src="schedule-image.js" defer></script>
+</body>
+</html>

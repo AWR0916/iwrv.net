@@ -53,6 +53,11 @@ content:
             type: select
             options:
               values: [radio, sing, act, game, vlog, sp]
+          - name: kind2
+            label: 後半のカテゴリ（2本立ての日だけ。番組名を「前半／20:00〜 後半」と書いた日）
+            type: select
+            options:
+              values: [radio, sing, act, game, vlog, sp]
           - name: url
             label: 待機所URL（任意・https://から）
             type: string
