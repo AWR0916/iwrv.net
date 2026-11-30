@@ -20,7 +20,7 @@
 
 `index.html` の予備表示は、週ごとに直しません（2026-11-30 に決定。[要件定義書](docs/site-editor/requirements.md) Q-06）。
 
-- 番組表の予備表示（`#issueRange` `#nextOnAir` `#weekPeriod` `#week` `#weekList`）は、日付を含まない案内（「WEEKLY SCHEDULE」、Xへの案内）にしてあります。**今週の番組や日付に書き戻さないでください。**
+- 番組表の予備表示（`#issueRange` `#nextOnAir` `#weekPeriod` `#week` `#weekList`）は、日付を含まない案内（「WEEKLY SCHEDULE」、Xへの案内。`#weekPeriod` は空欄）にしてあります。**今週の番組や日付に書き戻さないでください。**
 - 更新情報の予備表示（`#updatesList`）は、古くなることを承知で残しています。週次更新で直す必要はありません。
 
 `data/onair.json` と `images/onair/` は削除済みです。作り直さないでください。

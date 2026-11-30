@@ -136,7 +136,7 @@ git push origin main
 
 JSONから描画するとき、スマホのリストは**放送のある日だけ**を1行ずつ並べ、おやすみ・未定の日は最後の1行（例: `5日 おやすみ ／ 6〜10日 未定`）にまとめます。
 
-表紙の「NEXT ON AIR」（`id="nextOnAir"`）と、期間（`id="issueRange"` `id="weekPeriod"`）の初期値も同じく予備表示です。これらも日付を含まない案内（「最新の予定は X（@i_w_r_v）でお知らせしています」「WEEKLY SCHEDULE」）にしてあります。週ごとに直す必要はありません。
+表紙の「NEXT ON AIR」（`id="nextOnAir"`）と、期間（`id="issueRange"` `id="weekPeriod"`）の初期値も同じく予備表示です。これらも日付を含まない形にしてあります（NEXT ON AIR は「最新の予定は X（@i_w_r_v）でお知らせしています」、`issueRange` は「WEEKLY SCHEDULE」、`weekPeriod` は空欄）。週ごとに直す必要はありません。
 
 ---
 
