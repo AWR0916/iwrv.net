@@ -4,6 +4,7 @@
    - data/schedule.json から番組表を描画（PC=表 / スマホ=リスト）
    - data/updates.json から更新情報を描画
    - data/recommend.json からおすすめ動画を描画
+   - data/works.json から実績の数字を描画（トップと business/）
    - GA4 イベント送信
    DOM生成は textContent のみ。innerHTML へ外部データを流し込まないこと。
    ========================================================================= */
@@ -344,6 +345,49 @@
     });
   }
 
+  /* ---------------- 実績の数字（data/works.json） ----------------
+     トップ（#worksTop）は top が true の3件、business/（#works）は5件すべて。
+     5件・top 3件の条件を満たさないときは HTML の予備表示を残す */
+  function statNode(s, withDetail) {
+    var cell = el('div', 'stat');
+    var v = el('p', s.jp === true ? 'v jp' : 'v', s.value);
+    if (s.suffix) {
+      var suf = el('span', null, s.suffix);
+      suf.style.fontSize = '.66em';
+      v.appendChild(suf);
+    }
+    var k = el('p', 'k', s.label);
+    if (withDetail && s.detail) k.appendChild(el('small', null, s.detail));
+    cell.appendChild(v);
+    cell.appendChild(k);
+    return cell;
+  }
+
+  function renderWorks(data) {
+    var stats = Array.isArray(data.stats) ? data.stats : [];
+    var valid = stats.length === 5 && stats.every(function (s) { return s && s.value && s.label; });
+    var top = stats.filter(function (s) { return s && s.top === true; });
+    if (!valid || top.length !== 3) return;
+
+    var topBox = document.getElementById('worksTop');
+    if (topBox) {
+      topBox.textContent = '';
+      top.forEach(function (s) { topBox.appendChild(statNode(s, false)); });
+      var noteTop = document.getElementById('worksNoteTop');
+      if (noteTop && data.noteTop) noteTop.textContent = data.noteTop;
+    }
+
+    var box = document.getElementById('works');
+    if (box) {
+      box.textContent = '';
+      stats.forEach(function (s) { box.appendChild(statNode(s, true)); });
+      var note = document.getElementById('worksNote');
+      if (note && data.noteBusiness) note.textContent = data.noteBusiness;
+      var asOf = document.getElementById('worksAsOf');
+      if (asOf && data.asOf) asOf.textContent = data.asOf;
+    }
+  }
+
   /* ---------------- 記事ページ：動画のクリック再生 ---------------- */
   Array.prototype.forEach.call(document.querySelectorAll('.vid-facade'), function (btn) {
     btn.addEventListener('click', function () {
@@ -383,5 +427,8 @@
   }
   if (document.getElementById('recommendList')) {
     getJSON(base + 'data/recommend.json').then(renderRecommend).catch(function () { /* 同上 */ });
+  }
+  if (document.getElementById('worksTop') || document.getElementById('works')) {
+    getJSON(base + 'data/works.json').then(renderWorks).catch(function () { /* 同上 */ });
   }
 })();

@@ -12,6 +12,7 @@ on:
       - data/schedule.json
       - data/updates.json
       - data/recommend.json
+      - data/works.json
   workflow_dispatch:
 
 permissions:
@@ -27,7 +28,7 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Check data/schedule.json, data/updates.json and data/recommend.json
+      - name: Check data/schedule.json, data/updates.json, data/recommend.json and data/works.json
         env:
           PYTHONIOENCODING: utf-8
         run: python3 -I .github/scripts/check_site_data.py .

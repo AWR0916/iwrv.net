@@ -149,16 +149,17 @@ if(v==='l')document.documentElement.setAttribute('data-fontsize','l');}catch(e){
     <div class="sec-head" style="margin-bottom:22px;">
       <span class="eyebrow">Data</span>
       <h2 class="sec-title" id="numbersTitle" style="color:var(--text-d);">数字で見る藍・W・楽歌</h2>
-      <span class="sec-note" style="margin-left:auto; color:var(--muted-d);">2026年8月時点</span>
+      <span class="sec-note" id="worksAsOf" style="margin-left:auto; color:var(--muted-d);">2026年8月時点</span>
     </div>
-    <div class="stats">
+    <!-- 実績の数字。data/works.json を読めたときは5件で作り直す。下は読み込めなかったときの予備表示（要件定義書 追加要件C） -->
+    <div class="stats" id="works">
       <div class="stat"><p class="v">1,000<span style="font-size:.66em;">+</span></p><p class="k">YouTube登録者</p></div>
       <div class="stat"><p class="v jp">ほぼ半々</p><p class="k">視聴者の男女比<small>男性 51.6% ／ 女性 48.4%</small></p></div>
       <div class="stat"><p class="v">46</p><p class="k">主催イベント最大同時接続</p></div>
       <div class="stat"><p class="v">15</p><p class="k">主催イベント出演者数</p></div>
       <div class="stat"><p class="v jp">3D / Live2D</p><p class="k">対応モデル</p></div>
     </div>
-    <p class="band-note">登録者数は2026年5月に1,000人を達成。同時接続46名・出演者15名は2025年7月に主催した大規模声劇イベントの実績です。男女比はYouTubeアナリティクス2026年8月29日時点の数値です。</p>
+    <p class="band-note" id="worksNote">登録者数は2026年5月に1,000人を達成。同時接続46名・出演者15名は2025年7月に主催した大規模声劇イベントの実績です。男女比はYouTubeアナリティクス2026年8月29日時点の数値です。</p>
   </div>
 </section>
 

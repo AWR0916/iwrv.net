@@ -43,7 +43,7 @@ content:
               regex: '^([0-9]{2}:[0-5][0-9])?$'
               message: 「21:00」のように半角の時:分で入れてください（おやすみの日は空欄）
           - name: title
-            label: 番組名 ※おやすみの日は空欄
+            label: 番組名 ※おやすみ・未定の日はここを空欄にして、下の「放送がない日だけ記入」に「おやすみ」「未定」と書く
             type: string
           - name: genre
             label: ジャンル（任意）
@@ -113,3 +113,49 @@ content:
             pattern:
               regex: '^(/[^/\s]\S*|https://\S+)?$'
               message: 「/」か「https://」で始まる形で入れてください（動画に飛ばすなら空欄）
+
+  - name: works
+    label: 実績の数字（トップと「お仕事のご相談」）
+    type: file
+    path: data/works.json
+    format: json
+    fields:
+      - name: asOf
+        label: 基準日（「お仕事のご相談」の見出しの横。例：2026年8月時点）
+        type: string
+        required: true
+      - name: stats
+        label: 数字（ちょうど5件。この順で並びます）
+        type: object
+        list:
+          min: 5
+          max: 5
+        fields:
+          - name: value
+            label: 値（大きく出す。例：1,000）
+            type: string
+            required: true
+          - name: suffix
+            label: 値の後ろに小さく出す文字（任意。例：+）
+            type: string
+          - name: jp
+            label: 値を日本語の書体で出す（「ほぼ半々」のような言葉のとき）
+            type: boolean
+          - name: label
+            label: 説明（値の下。例：YouTube登録者）
+            type: string
+            required: true
+          - name: detail
+            label: 小さな補足（任意。「お仕事のご相談」だけに出ます）
+            type: string
+          - name: top
+            label: トップの帯にも出す（ちょうど3件にしてください）
+            type: boolean
+      - name: noteTop
+        label: トップの注記
+        type: text
+        required: true
+      - name: noteBusiness
+        label: 「お仕事のご相談」の注記
+        type: text
+        required: true

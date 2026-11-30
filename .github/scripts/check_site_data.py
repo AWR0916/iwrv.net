@@ -1,4 +1,4 @@
-"""data/schedule.json・data/updates.json・data/recommend.json の形を検査する。
+"""data/schedule.json・data/updates.json・data/recommend.json・data/works.json の形を検査する。
 
 docs/site-editor/requirements.md の「データ構造（JSONスキーマ案）」に合わせている。
 Python の標準ライブラリだけを使う。問題があれば日本語で場所と内容を出し、終了コード1で終わる。
@@ -191,6 +191,45 @@ def check_recommend(path, data):
             error(path, where, f"href「{href}」は「/」か「https://」で始めてください")
 
 
+WORKS_COUNT = 5
+WORKS_TOP_COUNT = 3
+
+
+def check_works(path, data):
+    """実績の数字（要件定義書 追加要件C）。ちょうど5件、トップに出すのはちょうど3件。"""
+    if not isinstance(data, dict):
+        error(path, "ファイル全体", "一番外側が { } ではありません")
+        return
+    for key in ["asOf", "noteTop", "noteBusiness"]:
+        if not is_text(data.get(key)):
+            error(path, "一番外側", f"キー「{key}」がありません（空でもいけません）")
+    stats = data.get("stats")
+    if not isinstance(stats, list):
+        error(path, "stats", "配列（[ ]）がありません")
+        return
+    if len(stats) != WORKS_COUNT:
+        error(path, "stats", f"ちょうど{WORKS_COUNT}件必要ですが、{len(stats)}件あります")
+    top = 0
+    for i, s in enumerate(stats):
+        where = f"stats[{i}]"
+        if not isinstance(s, dict):
+            error(path, where, "{ } ではありません")
+            continue
+        for key in ["value", "label"]:
+            if not is_text(s.get(key)):
+                error(path, where, f"{key} がありません")
+        for key in ["jp", "top"]:
+            if key in s and not isinstance(s[key], bool):
+                error(path, where, f"{key} は true か false にしてください（「{s[key]}」になっています）")
+        for key in ["suffix", "detail"]:
+            if key in s and not isinstance(s[key], str):
+                error(path, where, f"{key} は文字にしてください")
+        if s.get("top") is True:
+            top += 1
+    if top != WORKS_TOP_COUNT:
+        error(path, "stats", f"トップに出す（top が true の）件はちょうど{WORKS_TOP_COUNT}件必要ですが、{top}件あります")
+
+
 def main():
     root = sys.argv[1] if len(sys.argv) > 1 else "."
     schedule = load(root, "data/schedule.json")
@@ -202,11 +241,14 @@ def main():
     recommend = load(root, "data/recommend.json")
     if recommend is not None:
         check_recommend("data/recommend.json", recommend)
+    works = load(root, "data/works.json")
+    if works is not None:
+        check_works("data/works.json", works)
 
     if errors:
         print(f"\n検査で {len(errors)} 件の問題が見つかりました。")
         return 1
-    print("data/schedule.json・data/updates.json・data/recommend.json の検査に通りました。")
+    print("data/schedule.json・data/updates.json・data/recommend.json・data/works.json の検査に通りました。")
     return 0
 
 
