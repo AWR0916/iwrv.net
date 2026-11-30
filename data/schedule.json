@@ -5,10 +5,8 @@
     {
       "date": "30",
       "dow": "MON",
-      "time": "21:00",
-      "title": "AlternativeRadio #38",
       "genre": "ラジオ番組T7b",
-      "kind": "radio"
+      "off": "おやすみ"
     },
     {
       "date": "1",
