@@ -286,12 +286,13 @@ if(v==='l')document.documentElement.setAttribute('data-fontsize','l');}catch(e){
       <h2 class="sec-title" id="bizBandTitle" style="color:var(--text-d);">一緒に、面白い番組を作りませんか。</h2>
       <a class="btn btn-solid biz-btn" href="business/" data-analytics-event="business_band_click">実績と対応領域を見る</a>
     </div>
-    <div class="stats stats-3">
+    <!-- 実績の数字。data/works.json を読めたときは top の3件で作り直す。下は読み込めなかったときの予備表示（要件定義書 追加要件C） -->
+    <div class="stats stats-3" id="worksTop">
       <div class="stat"><p class="v">1,000<span style="font-size:.66em;">+</span></p><p class="k">YouTube登録者</p></div>
       <div class="stat"><p class="v jp">ほぼ半々</p><p class="k">視聴者の男女比</p></div>
       <div class="stat"><p class="v">46</p><p class="k">主催イベント最大同時接続</p></div>
     </div>
-    <p class="band-note">登録者数は2026年5月に1,000人を達成。男女比はYouTubeアナリティクス2026年8月29日時点（男性51.6%、女性48.4%）。同時接続46名は2025年7月に主催した声劇イベントの実績です。</p>
+    <p class="band-note" id="worksNoteTop">登録者数は2026年5月に1,000人を達成。男女比はYouTubeアナリティクス2026年8月29日時点（男性51.6%、女性48.4%）。同時接続46名は2025年7月に主催した声劇イベントの実績です。</p>
   </div>
 </section>
 
