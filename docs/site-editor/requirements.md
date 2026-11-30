@@ -273,6 +273,24 @@ HTMLとCSSを知らない人でも、フォームから安全に中身を更新�
 
 ### `data/travel.json`（新規・旅行記の連載と記事カード）
 
+> **改訂（2026-12-01、追加要件D。責任者の承認待ち）:** 範囲を絞った。データ化するのは、トップ `#doors` の「読む」にある最新話のリンク（「最新話：宇都宮城」）だけにする。`travel/` と `travel/castle/` の記事カードは、検索のため HTML のまま残す。採用するスキーマは次のとおり。この下の `series` / `episodes` の形は旧案として残すが、採用しない。
+
+```json
+{
+  "latest": {
+    "name": "宇都宮城",
+    "path": "/travel/castle/utsunomiya/"
+  }
+}
+```
+
+| 項目 | 型 | 必須 | 制約・表示先 |
+|---|---|---|---|
+| `latest.name` | 文字列 | 必須 | 回の名前。トップ `#doors` の「読む」に「最新話：」＋名前で出す |
+| `latest.path` | 文字列 | 必須 | リンク先。`/travel/` で始まり `/` で終わる、リポジトリに実在するページ（`<path>index.html` がある）。Pages CMS では選択式 |
+
+**旧案（採用しない）:**
+
 旅行記の「最新話」「公開済みの話数」「次回予告」を1か所にまとめ、トップの `#doors`、`travel/`、`travel/castle/` から参照します。
 
 ```json
@@ -313,6 +331,54 @@ HTMLとCSSを知らない人でも、フォームから安全に中身を更新�
 | `episodes[].published` | 日付 | 必須 | `yyyy-MM-dd`。最新話は最大の `no` で判定 |
 
 記事本文のページは手で作るため、`travel.json` に回を足すのは記事ページを公開した後です（順序を誤るとリンク切れになる）。
+
+### 追加要件D: 旅行記の最新話リンクのデータ化（段階4b）
+
+- 状態: **Draft（責任者の承認待ち）**
+- 追記日: 2026-12-01
+- ブランチ: `feat/travel-latest`（このあと実装も同じブランチ、1つのプルリクエスト）
+
+#### 背景と範囲
+
+第4話（前橋城）を公開するときに、トップの「最新話」を HTML を触らずに Pages CMS で切り替えられるようにする。対象はトップ `#doors` の「読む」のカードにある `a.door-sub`（今は「最新話：宇都宮城」→ `travel/castle/utsunomiya/`）だけ。`travel/` と `travel/castle/` の記事カード、`#doors` のほかの部分は対象外。
+
+#### 要件
+
+| ID | 要件 | 優先度 | 受入条件 | 検証方法 |
+|---|---|---|---|---|
+| REQ-034 | 最新話の名前とリンク先を `data/travel.json` で差し替えられる | 必須 | `latest.name` と `latest.path` を変えると、「読む」の「最新話：◯◯」の文字とリンク先が変わる | ローカル表示 |
+| REQ-035 | リンク先は実在する旅行記のページだけ | 必須 | Pages CMS ではリンク先を選択式にし、今ある記事（`/travel/castle/kawagoe/` `/travel/castle/oshi/` `/travel/castle/utsunomiya/`）から選ぶ。保存後の検査で、`/travel/` で始まり `/` で終わること、`<path>index.html` がリポジトリにあることを確かめる | 存在しないパスで検査が失敗することを確認 |
+| REQ-036 | `#doors` の構成を壊さない（残すべき要素 #7） | 必須 | 変えるのは `a.door-sub` の文字と `href` だけ。3枚の構成・動詞・主リンク・説明文・画像・GA4 のイベント名（`entrance_travel_latest_click`）は変えない | 差分と表示で確認 |
+| REQ-037 | 読み込めないとき・データが不正なときは今の表示を残す | 必須 | `index.html` の今のリンク（「最新話：宇都宮城」）は予備表示として残す（古くなることは承知のうえ）。`travel.json` を読めない、`name` が空、`path` が条件に合わない、のどれかなら書き換えない | JSON を外した・壊した状態で確認 |
+| REQ-038 | Pages CMS で編集できる | 必須 | `.pages.yml` に「旅行記の最新話」を足す。テスト用ブランチ（`cms-test-travel`）で保存を試してから `main` に入れる | テスト用ブランチで確認 |
+| REQ-039 | 保存後の検査に `travel.json` を足す | 必須 | 上の REQ-035 の検査と、`name` が空でないこと。ワークフローの起動条件に `data/travel.json` を足す | 正しいデータで成功、壊したデータで失敗 |
+
+#### 表示の作り（`site.js`）
+
+- `index.html` の「読む」の `a.door-sub` に `id="travelLatest"` を付けるだけ。id があるページだけで `data/travel.json` を読む
+- 書き換えるのは `textContent`（「最新話：」＋ `name`）と `href`（`path`）だけ。`path` は `/travel/` で始まり `/` で終わり、`..` や `//` を含まないときだけ使う（実在の確認は保存後の検査で行う）
+- リンクは同じタブで開く（今と同じ）
+
+#### 第4話（前橋城）を公開するときの流れ
+
+1. 記事ページ `travel/castle/maebashi/index.html` を公開するプルリクエストで、`.pages.yml` のリンク先の選択肢に `/travel/castle/maebashi/` を足す（記事が無いうちに選べないようにするため）
+2. マージ後、Pages CMS の「旅行記の最新話」で、名前を「前橋城」、リンク先を `/travel/castle/maebashi/` にして保存する
+3. Actions の「Site data check」が緑になり、トップの「最新話：前橋城」が記事に飛ぶことを確かめる
+
+#### リスク
+
+| ID | リスク | 対策 |
+|---|---|---|
+| R-D1 | 記事の公開前に最新話を切り替えて、リンク切れになる | 選択肢に記事のあるページだけを並べる。保存後の検査でもページの実在を確かめる |
+| R-D2 | 予備表示（「最新話：宇都宮城」）が古くなる | 承知のうえで残す（追加要件B・C と同じ考え方） |
+| R-D3 | `travel/castle/` の「これから」（次回予告）や `travel/` の「第3話まで公開」の文言は、データ化しないため手で直す必要が残る | 対象外として明記する。第4話の記事を公開するプルリクエストで一緒に直す |
+
+#### 要確認（追加要件D）
+
+| ID | 確認したいこと | 提案 |
+|---|---|---|
+| Q-D1 | リンク先の選び方 | 選択式（今ある3つの記事）。新しい記事は、その記事を公開するプルリクエストで選択肢に足す |
+| Q-D2 | 表示の文言 | 今と同じ「最新話：」＋名前。名前だけを入力する |
 
 ### `data/works.json`（新規・実績の数字）
 
@@ -636,7 +702,7 @@ R-10 の備えとして検討した案です。2026-11-30、`check-test` ブラ�
 | 2b | 保存後の自動チェックを入れる。Pages CMS の保存先は `main` のままとし、`main` への push で `data/schedule.json` か `data/updates.json` が変わったとき（手動実行も可）、GitHub Actions でこの文書のスキーマに合っているかを検査する。Python の標準ライブラリだけで書き、新しいツールや外部サービスは増やさない。失敗は GitHub 標準の失敗メールで知らせる。段階1の結果（`note` を必須キーから外す）を反映した要件定義書と同じプルリクエストに入れる | `.github/workflows/check-site-data.yml` `.github/scripts/check_site_data.py` | 正しいデータ（`note` が無いものを含む）で成功し、`period` `range` `days` の欠落・`days` の件数違い・曜日の順番違い・放送の日の `time`（HH:MM）`title` `kind` の不備・`https://` 以外の `url`・`items` の6件以上・`date`（yyyy-MM-dd）`displayDate` `text` の不備で失敗し、場所と内容が日本語でログに出る |
 | 3 | （段階2に統合。Q-06 は (b) に決定） | — | — |
 | 4a | `recommend.json` を追加し、トップの `#radio` のおすすめ3件に適用（追加要件B） | `data/recommend.json` `assets/site.js` `index.html`（idの付与のみ）`.pages.yml` `.github/scripts/check_site_data.py` `.github/workflows/check-site-data.yml` | REQ-004、REQ-022〜027。残すべき要素 #3・#8 の確認、390px表示、GA4イベント名の確認 |
-| 4b | `travel.json` を追加し、トップの `#doors` の最新話に適用 | `data/travel.json` `assets/site.js` `index.html`（idの付与） | REQ-005〜006。今回は行わない |
+| 4b | `travel.json` を追加し、トップの `#doors` の最新話のリンクだけに適用（追加要件D。記事カードは HTML のまま） | `data/travel.json` `assets/site.js` `index.html`（id の付与のみ）`.pages.yml` `.github/scripts/check_site_data.py` `.github/workflows/check-site-data.yml` | REQ-005〜006、REQ-034〜039 |
 | 5 | `works.json` を追加し、トップの企業向け帯と `business/` の数字に適用（追加要件C） | `data/works.json` `assets/site.js` `index.html` `business/index.html`（id の付与のみ）`.pages.yml` `.github/scripts/check_site_data.py` `.github/workflows/check-site-data.yml` | REQ-011、REQ-028〜033 |
 | 6 | 必要に応じて方式(b)を再検討 | 未定 | Q-03（後の段階でのみ検討） |
 | 7 | AGENTS.md に「残すべき要素」の正式な表を追加し、この要件定義書の「リポジトリ外で管理」の記述を AGENTS.md 参照に変える。**全段階の最後に行う** | `AGENTS.md` `docs/site-editor/requirements.md` | AGENTS.md に正式な表の8項目があり、要件定義書が AGENTS.md を参照している |
