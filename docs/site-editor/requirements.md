@@ -10,6 +10,8 @@
 - 関連資料: [AGENTS.md](../../AGENTS.md)、[CLAUDE.md](../../CLAUDE.md)、[SCHEDULE_UPDATE_v2.md](../../SCHEDULE_UPDATE_v2.md)、[Pages CMS ドキュメント](https://pagescms.org/docs/)
 - 調査時点: `main` の `802d527`（サイト更新 2026-11-30）。その後 `main` に Pages CMS の設定 `.pages.yml` が追加された（`bbb52f5` `cbeddeb`、2026-11-30）ので、「Pages CMS の現在の設定」で扱う
 - 改訂: 2026-11-30 責任者の回答（要確認 Q-01〜Q-12）を反映。「残すべき要素」を責任者の正式な表に差し替え。Q-01 の訂正により、お知らせサイネージを対象から外した
+- 改訂: 2026-11-30 責任者の決定（Pages CMS の保存先は `main` のまま、保存後の自動チェックで守る）により、移行計画に段階2bを追加し、R-04 の対策を更新
+- 改訂: 2026-11-30 Pages CMS テスト T7 の結果により、`schedule.json` の `note` を必須キーから外した（`merge` は使わない）。失敗通知の代替案（R-10）を追記
 
 この文書は分析と方針の下書きです。作成にあたって `index.html`、CSS、JavaScript、`data/`、`.pages.yml` は変更していません。
 
@@ -132,13 +134,14 @@ HTMLとCSSを知らない人でも、フォームから安全に中身を更新�
 - `index.html`（`assets/site.js`）が、`data/schedule.json` と `data/updates.json` を固定のパスとキーで読んでいるため。
 - Pages CMS の保存でキーが消えると、予備表示との突き合わせや、将来そのキーを使うときに支障が出るため。
 
-### `data/schedule.json`（既存・変更なし）
+例外として、`schedule.json` の `note` は必須キーから外します。Pages CMS は空の値を保存しないため、空の `note` は保存のたびに消えます。`note` を `fields` に足す方法（T7a）でも、`content.merge: true`（T7b）でも残せませんでした。`note` はサイトのどこからも読まれていないので、外しても表示に影響はありません（責任者の決定、2026-11-30）。
+
+### `data/schedule.json`（既存。`note` は任意）
 
 ```json
 {
   "period": "2026年12月1週",
   "range": "2026.11.30 — 12.06",
-  "note": "",
   "days": [
     { "date": "30", "dow": "MON", "time": "21:00", "title": "AlternativeRadio #38", "genre": "ラジオ番組", "kind": "radio", "url": "https://..." },
     { "date": "2", "dow": "WED", "off": "おやすみ" }
@@ -150,7 +153,7 @@ HTMLとCSSを知らない人でも、フォームから安全に中身を更新�
 |---|---|---|---|
 | `range` | 文字列 | 必須 | `^\d{4}\.\d{2}\.\d{2} — \d{2}\.\d{2}$`。先頭日は月曜 |
 | `period` | 文字列 | 必須（キーを残す） | サイトの表示には未使用。将来使うときのため消さない |
-| `note` | 文字列 | 必須（キーを残す。空文字でよい） | 同上。**現在の `.pages.yml` に定義が無い**（後述） |
+| `note` | 文字列 | 任意（必須から外した） | サイトの表示には未使用。Pages CMS は空の値を保存しないため、空の `note` は残らない。自動チェックの対象外 |
 | `days` | 配列 | 必須 | ちょうど7件、月曜から日曜の順 |
 | `days[].date` | 文字列 | 必須 | `^\d{1,2}$` |
 | `days[].dow` | 選択 | 必須 | `MON`〜`SUN`。並び順と一致 |
@@ -333,7 +336,7 @@ Pages CMS で足りない場合（特に、条件付き必須・日付の自動�
 
 | 対象 | 設定 | 気になる点 |
 |---|---|---|
-| `data/schedule.json` | `type: file`、`format: json`、`fields` で `period` `range` `days`（`date` `dow` `time` `title` `genre` `kind` `url` `off`）を定義 | ① **`note` が定義されていない。** ドキュメントでは、定義していないキーは保存時に書き込まれない（`content.merge: true` で残せる）。このまま保存すると `note` が消え、「キーを消さない」に反する可能性が高い。T1〜T3 で確かめる（Q-12） |
+| `data/schedule.json` | `type: file`、`format: json`、`fields` で `period` `range` `days`（`date` `dow` `time` `title` `genre` `kind` `url` `off`）を定義 | ① **`note` が定義されていない。** ドキュメントでは、定義していないキーは保存時に書き込まれない（`content.merge: true` で残せる）。このまま保存すると `note` が消え、「キーを消さない」に反する可能性が高い。T1〜T3 で確かめる（Q-12）。**結果：** 消えた。T7a・T7b でも残せなかったため、`note` を必須キーから外した |
 | 同上 | `days` に `list: true` のみ | ② 件数の制限（`min: 7, max: 7`）が無い。6日や8日でも保存できる |
 | 同上 | 放送日と放送なしの日で同じ項目を使う | ③ 空欄の項目が `"time": ""` や `"off": ""` として保存される可能性がある（要検証）。`site.js` は空文字を「無し」と同じに扱うので表示は変わらない（確認済み、Q-10）。ただし `kind` の選択が空のとき、サイトは `radio`（紫）で表示する |
 | 同上 | `required` と `pattern` が無い | ④ 時刻の書式違い（`21時` など）や `url` の `http://` を保存できる。`url` は `site.js` が無効化するが、時刻の書式違いは NEXT ON AIR が計算されなくなる |
@@ -342,7 +345,9 @@ Pages CMS で足りない場合（特に、条件付き必須・日付の自動�
 
 ①は、次に Pages CMS から番組表を保存した時点で起きる可能性があるため、**テスト用ブランチでの確認が済むまで、`main` で番組表を保存しないこと**をおすすめします。
 
-直すのはテストの後です（Q-12）。`cms-test` ブランチでは今の `.pages.yml` のまま保存し、設定に無い `note` が消えるかを T1〜T3 で確かめます。直し方（「`note` を `fields` に足す」か「`settings` に `content: { merge: true }` を足す」か）は T7 の結果で決めます。テストの手順は [Pages CMS テスト手順](cms-test-procedure.md) にまとめました。
+直すのはテストの後です（Q-12）。`cms-test` ブランチでは今の `.pages.yml` のまま保存し、設定に無い `note` が消えるかを T1〜T3 で確かめます。直し方（「`note` を `fields` に足す」か「`settings` に `content: { merge: true }` を足す」か）は T7 の結果で決めます。
+
+**T7 の結果（2026-11-30）：** どちらの方法でも空の `note` は残りませんでした。そこで、`merge` は使わず、`note` を必須キーから外しました。`main` の `.pages.yml` は変えず、`schedule.json` の `note` も戻しません。T7c で、`merge` を設定していても放送の日をおやすみに変えると `time` `title` `kind` が消えることも確認しました（`genre` は残った。空欄にして保存したため、空欄を保存しない仕様に `merge` が古い値を戻したと推定。`merge` を採用しない判断で確定）。テストの手順は [Pages CMS テスト手順](cms-test-procedure.md) にまとめました。
 
 ## 要件
 
@@ -356,7 +361,7 @@ Pages CMS で足りない場合（特に、条件付き必須・日付の自動�
 | REQ-006 | データ化した後も「残すべき要素」が消えない | 必須 | 下の「残すべき要素」の表がすべて残っている | 改修前後の `index.html` を比較し、表の各要素を目視とセレクタで確認 |
 | REQ-007 | 既存のJSONのパスと項目名を変えない | 必須 | `data/schedule.json` `data/updates.json` のURLと項目が同じ | 改修前後のJSONの項目を比較 |
 | REQ-008 | 編集者がHTMLとGitの知識を必要としない | 必須 | 編集手順書が「フォームを開く→入力→保存→確認」の4段階以内 | 責任者が手順書だけで1週分を更新できること |
-| REQ-009 | フォームで保存しても既存のキーが消えない | 必須 | `schedule.json` の `period` `range` `note` `days`、`updates.json` の `items` と各項目のキーが、保存前後で残っている | テスト用ブランチで保存し、[テスト手順](cms-test-procedure.md) の確認1で差分を確認 |
+| REQ-009 | フォームで保存しても既存のキーが消えない | 必須 | `schedule.json` の `period` `range` `days`、`updates.json` の `items` と各項目のキーが、保存前後で残っている（`note` は必須から外したため対象外） | テスト用ブランチで保存し、[テスト手順](cms-test-procedure.md) の確認1で差分を確認 |
 | REQ-010 | スマホから編集できる | 高 | 幅390px前後のスマホのブラウザで、番組表の1日分を入力して保存できる | テスト用ブランチで、責任者のスマホで試す |
 | REQ-011 | 実績の数字を1か所で更新できる | 中 | `works.json` を直すと、トップの帯と `business/` の両方が変わる | ローカル表示 |
 
@@ -425,15 +430,54 @@ Pages CMS で足りない場合（特に、条件付き必須・日付の自動�
 | ID | リスク | 影響 | 対策 |
 |---|---|---|---|
 | R-01 | CMSで編集したJSONと、`index.html` の予備表示がずれる | 読み込み失敗時や検索結果に古い内容が出る | 推奨案2（予備表示の方針変更）、または編集手順に予備表示の確認を残す |
-| R-02 | Pages CMS が定義していない項目を保存時に消す。**現在の `.pages.yml` では `note` が未定義** | 「キーを消さない」に反し、予備表示との突き合わせや将来の利用に支障が出る | テスト用ブランチで確認するまで `main` で番組表を保存しない。`cms-test` では今の設定のまま T1〜T3 で消えるかを確かめ、直し方（`note` を定義するか `content.merge: true` か）は T7 の結果で決める（Q-12） |
+| R-02 | Pages CMS が、定義していない項目と、空の値の項目を保存時に消す | 「キーを消さない」に反し、予備表示との突き合わせや将来の利用に支障が出る | T7 で確認した結果、`note` を必須キーから外した。必須キー（`period` `range` `days` と各日の項目、`items` の各項目）は `.pages.yml` に定義し、空にしない。消えた場合は保存後の自動チェック（段階2b）で検知する |
 | R-03 | Pages CMS の保存がJSONの整形を変える | 差分が読みにくくなり、先祖返りの見落としにつながる | テスト用ブランチで確認。必要なら整形を揃える |
-| R-04 | CMSから `main` へ直接保存すると、確認前に公開される | 誤入力がそのまま公開される | 保存先ブランチの指定可否を検証。不可なら編集用ブランチ→確認→マージの運用 |
+| R-04 | CMSから `main` へ直接保存すると、確認前に公開される | 誤入力がそのまま公開される | 保存先は `main` のままとし、**保存後の自動チェックで検知する**（移行計画 2b）。検査に失敗すると GitHub 標準の失敗メールが届くので、内容を直して保存し直す。公開そのものは止まらない（GitHub Pages の公開と検査は別に動く） |
 | R-05 | 他のAI・利用者の作業と同時に編集し、上書きが起きる | 先祖返り | CMSはGitHub上のファイルを直接編集するため、手元コピーを土台にする事故は起きにくいと思われる。同時編集の挙動は要検証 |
 | R-09 | Pages CMS のコミットは `AWR0916`、手作業のコミットは `AWR_sub` の名前で記録される | 履歴に2つの名前が並ぶが、どちらも活動名義で、メールアドレスはGitHubのnoreplyなのでルールどおり（Q-11）。問題なし | 対策は不要。名義を変えたくなった場合は `commit.identity`（`app`／`user`）で変えられる |
 | R-07 | GitHub App に Contents 書き込み権限を与える | 第三者サービスがリポジトリに書き込める | このリポジトリだけにインストール。不要になったら外す |
 | R-08 | JSで描画する内容が増える | 検索エンジンでの読み取りが遅れる | 検索流入に関わる旅行記カードはHTMLのまま（推奨案3） |
+| R-10 | Pages CMS 経由の保存では、検査の失敗メールが誰にも届かない可能性がある（GitHub はワークフローを動かした人に送るが、Pages CMS の保存で誰が動かした扱いになるかは未確認） | 不備に気づかないまま公開が続く | マージ後の最初の保存で、メールが届くかを確かめる。届かなければ「失敗通知の代替案」を導入する（導入は責任者が決める） |
 
-制約: ビルドツール・フレームワークを導入しない（AGENTS.md）。X API、VRoid Hub、Instagram を使わない。GitHub Pages の従来方式のまま公開する。
+制約: ビルドツール・フレームワークを導入しない（AGENTS.md）。X API、VRoid Hub、Instagram を使わない。GitHub Pages の従来方式のまま公開する。保存後の自動チェック（段階2b）はデータを検査するだけで、HTMLを作らないため、ビルド工程には当たらない。
+
+### 失敗通知の代替案（未導入）
+
+R-10 の備えです。導入するかは、マージ後の最初の保存で失敗メールが届くかを確かめてから、責任者が決めます。
+
+| 案 | 内容 | 長所 | 短所 |
+|---|---|---|---|
+| A（推奨） | 検査が失敗したら、ワークフローが Issue を作る。同じ題名の Issue が開いていれば、新しく作らずコメントを足す | Issue はリポジトリを見ている人（所有者は初期設定で対象）に通知されるので、誰が push したかに左右されにくい。実行環境に最初から入っている `gh` を使い、ツールも外部サービスも増えない | ワークフローに Issue の書き込み権限（`issues: write`）が要る。直したあと Issue を手で閉じる必要がある |
+| B | GitHub の通知設定で、Actions の失敗をメールで受け取る設定を確かめる | 変更が要らない | 自分が動かした実行にしか届かない、という制約は変わらない |
+| C | 週次更新の手順に「保存後に Actions の画面で緑の印を見る」を入れる | 何も増えない | 見落としやすい |
+
+案Aを導入するときは、`.github/workflows/check-site-data.yml` の `jobs:` に次のジョブを足します。Issue の本文には、実行のURLとコミットだけを入れ、JSONの中身は入れません。
+
+```yaml
+  notify-failure:
+    needs: check
+    if: failure()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      issues: write
+    steps:
+      - name: Open or update an issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          SHA: ${{ github.sha }}
+        run: |
+          title="サイトのデータ検査に失敗しました"
+          body=$(printf 'data/schedule.json か data/updates.json の検査に失敗しました。\n\nコミット: %s\nログ: %s\n\n直して保存し、検査が通ったらこの Issue を閉じてください。' "$SHA" "$RUN_URL")
+          num=$(gh issue list --state open --search "\"$title\" in:title" --json number --jq '.[0].number // empty')
+          if [ -n "$num" ]; then
+            gh issue comment "$num" --body "$body"
+          else
+            gh issue create --title "$title" --body "$body"
+          fi
+```
 
 ## 要確認の一覧
 
@@ -449,10 +493,10 @@ Pages CMS で足りない場合（特に、条件付き必須・日付の自動�
 | Q-06 | 番組表の予備表示を案内文に変えるか | Pages CMS のテスト後に決める | 推奨2 |
 | Q-07 | Pages CMS のテスト | すでに導入済み（GitHub App を AWR0916 に導入、`main` に `.pages.yml` を設定中）。テストは専用ブランチで行う | Pages CMS の現在の設定、[テスト手順](cms-test-procedure.md) |
 | Q-08 | 編集する端末 | スマホからも | 非機能要件、REQ-010 |
-| Q-09 | `period` `note` を今後使うか | 使うかどうかに関わらず、キーは消さない（`site.js` が読む既存ファイルの形を保つため） | スキーマ案 |
+| Q-09 | `period` `note` を今後使うか | 使うかどうかに関わらず、キーは消さない（`site.js` が読む既存ファイルの形を保つため）。ただし `note` は T7 の結果により必須から外した | スキーマ案 |
 | Q-10 | 空の文字列（`"time": ""`、`"off": ""` など）や、キーの無い日を正しく扱えるか | サイネージは対象外。`index.html` の `site.js` は空文字を「無し」と同じに扱うことを確認済み | Pages CMS の現在の設定③ |
 | Q-11 | Pages CMS のコミット名義が `AWR0916` になるのは許容か | 問題なし。`AWR0916` と `AWR_sub` はどちらも活動名義で、メールアドレスはnoreplyなのでルールどおり | R-09 |
-| Q-12 | `main` の `.pages.yml` の `note` 未定義を、いつ・どう直すか | テスト後に直す。`cms-test` では今の `.pages.yml` のまま保存し、設定に無い `note` が消えるかを T1〜T3 で確かめる。直し方（`note` を足すか `content.merge: true` か）は T7 の結果で決める | Pages CMS の現在の設定①、R-02、[テスト手順](cms-test-procedure.md) |
+| Q-12 | `main` の `.pages.yml` の `note` 未定義を、いつ・どう直すか | テスト後に直す。`cms-test` では今の `.pages.yml` のまま保存し、設定に無い `note` が消えるかを T1〜T3 で確かめる。直し方（`note` を足すか `content.merge: true` か）は T7 の結果で決める。**T7 の結果：** どちらでも残らなかったため、`merge` は使わず、`note` を必須キーから外す | Pages CMS の現在の設定①、R-02、[テスト手順](cms-test-procedure.md) |
 
 ### 未回答
 
@@ -465,6 +509,7 @@ Pages CMS で足りない場合（特に、条件付き必須・日付の自動�
 | 0 | この要件定義書の承認 | `docs/site-editor/requirements.md` | 状態を Approved にする |
 | 1 | Pages CMS の検証。テスト用ブランチ `cms-test` で既存の `schedule.json` `updates.json` を保存して差分を確認する（`main` には入れない）。[テスト手順](cms-test-procedure.md) に従う | `cms-test` ブランチだけ | テスト手順の記録表がすべて埋まり、`.pages.yml` の直し方（`note` の追加か `merge` か、件数制限、入力検査）が決まる |
 | 2 | 既存2ファイルのフォーム編集を本番運用にする。編集手順書を作り、`SCHEDULE_UPDATE_v2.md` から案内する | `.pages.yml`（または自作アプリ）、手順書 | 責任者が手順書だけで1週分を更新できる（REQ-008） |
+| 2b | 保存後の自動チェックを入れる。Pages CMS の保存先は `main` のままとし、`main` への push で `data/schedule.json` か `data/updates.json` が変わったとき（手動実行も可）、GitHub Actions でこの文書のスキーマに合っているかを検査する。Python の標準ライブラリだけで書き、新しいツールや外部サービスは増やさない。失敗は GitHub 標準の失敗メールで知らせる。段階1の結果（`note` を必須キーから外す）を反映した要件定義書と同じプルリクエストに入れる | `.github/workflows/check-site-data.yml` `.github/scripts/check_site_data.py` | 正しいデータ（`note` が無いものを含む）で成功し、`period` `range` `days` の欠落・`days` の件数違い・曜日の順番違い・放送の日の `time`（HH:MM）`title` `kind` の不備・`https://` 以外の `url`・`items` の6件以上・`date`（yyyy-MM-dd）`displayDate` `text` の不備で失敗し、場所と内容が日本語でログに出る |
 | 3 | 予備表示の扱いを決め（Q-06）、必要なら `index.html` の該当箇所だけを直す | `index.html` の予備表示部分 | 改修前後の差分が該当箇所だけ |
 | 4 | `recommend.json` と `travel.json` を追加し、`site.js` に描画処理を足す。トップの `#radio` と `#doors` の最新話に適用 | `data/recommend.json` `data/travel.json` `assets/site.js` `index.html`（idの付与） | REQ-004〜006。残すべき要素8項目の確認、390px表示、リンク・画像パスの実在、GA4イベント名の確認 |
 | 5 | `works.json` を追加し、トップの企業向け帯と `business/` の数字に適用 | `data/works.json` `assets/site.js` `index.html` `business/index.html` | REQ-011 |

@@ -1,0 +1,160 @@
+"""data/schedule.json と data/updates.json の形を検査する。
+
+docs/site-editor/requirements.md の「データ構造（JSONスキーマ案）」に合わせている。
+Python の標準ライブラリだけを使う。問題があれば日本語で場所と内容を出し、終了コード1で終わる。
+
+使い方: python3 .github/scripts/check_site_data.py [リポジトリのルート]
+"""
+
+import datetime
+import json
+import os
+import re
+import sys
+
+DOWS = ["MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN"]
+KINDS = ["radio", "sing", "act", "game", "vlog", "sp"]
+TIME_RE = re.compile(r"^\d{2}:[0-5]\d$")
+DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+MAX_UPDATES = 5
+
+errors = []
+
+
+def error(path, where, message):
+    """GitHub Actions の注釈と、通常のログの両方に出す。"""
+    errors.append((path, where, message))
+    print(f"::error file={path}::{where}: {message}")
+
+
+def load(root, path):
+    full = os.path.join(root, path)
+    try:
+        with open(full, "rb") as f:
+            raw = f.read()
+    except OSError as e:
+        error(path, "ファイル", f"読み込めません（{e.strerror}）")
+        return None
+    try:
+        text = raw.decode("utf-8-sig")
+    except UnicodeDecodeError as e:
+        error(path, "ファイル", f"UTF-8 として読めません（{e.start}バイト目）")
+        return None
+    try:
+        return json.loads(text)
+    except json.JSONDecodeError as e:
+        error(path, f"{e.lineno}行目 {e.colno}文字目", f"JSONとして読めません（{e.msg}）")
+        return None
+
+
+def is_text(value):
+    return isinstance(value, str) and value.strip() != ""
+
+
+def check_schedule(path, data):
+    if not isinstance(data, dict):
+        error(path, "ファイル全体", "一番外側が { } ではありません")
+        return
+    # note は必須にしない（Pages CMS は空の値を保存しないため。要件定義書 T7 の結論）
+    for key in ["period", "range", "days"]:
+        if key not in data:
+            error(path, "一番外側", f"キー「{key}」がありません")
+    for key in ["period", "range", "note"]:
+        if key in data and not isinstance(data[key], str):
+            error(path, key, "文字列ではありません")
+
+    days = data.get("days")
+    if "days" in data and not isinstance(days, list):
+        error(path, "days", "配列（[ ]）ではありません")
+        return
+    if not isinstance(days, list):
+        return
+    if len(days) != 7:
+        error(path, "days", f"ちょうど7件必要ですが、{len(days)}件あります")
+
+    for i, day in enumerate(days):
+        expected = DOWS[i] if i < len(DOWS) else None
+        where = f"days[{i}]" + (f"（{expected}の日）" if expected else "")
+        if not isinstance(day, dict):
+            error(path, where, "{ } ではありません")
+            continue
+        for key in ["date", "dow"]:
+            if key not in day:
+                error(path, where, f"キー「{key}」がありません")
+        dow = day.get("dow")
+        if expected and "dow" in day and dow != expected:
+            error(path, where, f"dow が「{dow}」です。月曜から順に並べるので「{expected}」にしてください")
+
+        if day.get("off"):
+            continue  # 放送のない日。ほかの項目は問わない
+
+        time = day.get("time")
+        if not is_text(time):
+            error(path, where, "放送の日なのに time がありません（放送がない日は off を書きます）")
+        elif not TIME_RE.match(time):
+            error(path, where, f"time「{time}」が HH:MM の形ではありません（例: 21:00）")
+        if not is_text(day.get("title")):
+            error(path, where, "放送の日なのに title がありません")
+        kind = day.get("kind")
+        if not is_text(kind):
+            error(path, where, "放送の日なのに kind がありません")
+        elif kind not in KINDS:
+            error(path, where, f"kind「{kind}」は使えません（{'/'.join(KINDS)} のどれか）")
+        url = day.get("url")
+        if url not in (None, "") and not (isinstance(url, str) and url.startswith("https://")):
+            error(path, where, f"url「{url}」が https:// で始まっていません")
+
+
+def check_updates(path, data):
+    if not isinstance(data, dict):
+        error(path, "ファイル全体", "一番外側が { } ではありません")
+        return
+    if "items" not in data:
+        error(path, "一番外側", "キー「items」がありません")
+        return
+    items = data["items"]
+    if not isinstance(items, list):
+        error(path, "items", "配列（[ ]）ではありません")
+        return
+    if len(items) > MAX_UPDATES:
+        error(path, "items", f"{MAX_UPDATES}件以下にしてください（{len(items)}件あります）")
+
+    for i, item in enumerate(items):
+        where = f"items[{i}]"
+        if not isinstance(item, dict):
+            error(path, where, "{ } ではありません")
+            continue
+        date = item.get("date")
+        if not is_text(date):
+            error(path, where, "date がありません")
+        elif not DATE_RE.match(date):
+            error(path, where, f"date「{date}」が yyyy-MM-dd の形ではありません（例: 2026-11-30）")
+        else:
+            try:
+                datetime.date.fromisoformat(date)
+            except ValueError:
+                error(path, where, f"date「{date}」は存在しない日付です")
+        if not is_text(item.get("displayDate")):
+            error(path, where, "displayDate がありません")
+        if not is_text(item.get("text")):
+            error(path, where, "text がありません")
+
+
+def main():
+    root = sys.argv[1] if len(sys.argv) > 1 else "."
+    schedule = load(root, "data/schedule.json")
+    if schedule is not None:
+        check_schedule("data/schedule.json", schedule)
+    updates = load(root, "data/updates.json")
+    if updates is not None:
+        check_updates("data/updates.json", updates)
+
+    if errors:
+        print(f"\n検査で {len(errors)} 件の問題が見つかりました。")
+        return 1
+    print("data/schedule.json と data/updates.json の検査に通りました。")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
