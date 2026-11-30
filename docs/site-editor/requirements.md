@@ -185,16 +185,23 @@ HTMLとCSSを知らない人でも、フォームから安全に中身を更新�
 
 ### `data/recommend.json`（新規・おすすめ動画）
 
+> **改訂（2026-11-30、追加要件B。承認済み）:** 入力を「YouTube の URL を貼るだけ」にするため、`youtubeId` と `event` をやめ、`url` を必須、`href` を任意に変えた。詳しくは「追加要件B」。
+
 ```json
 {
   "items": [
     {
       "label": "Music",
       "title": "LITTLE BUSTERS",
-      "text": "懐メロと邦ロックの歌枠から。…",
-      "href": "https://youtu.be/zljBCXmJz9M",
-      "youtubeId": "zljBCXmJz9M",
-      "event": "recommend_littlebusters_click"
+      "text": "懐メロと邦ロックの歌枠から。“Vバスターズ”の皆さんと歌ったthe pillowsのカバー。",
+      "url": "https://youtu.be/zljBCXmJz9M"
+    },
+    {
+      "label": "Vlog",
+      "title": "城攻め見聞録 #3 宇都宮城",
+      "text": "歴代将軍が泊まった名城と、神社と路面電車。",
+      "url": "https://youtu.be/EUsGtOLwHx0",
+      "href": "/travel/castle/utsunomiya/"
     }
   ]
 }
@@ -202,13 +209,67 @@ HTMLとCSSを知らない人でも、フォームから安全に中身を更新�
 
 | 項目 | 型 | 必須 | 制約 |
 |---|---|---|---|
-| `items` | 配列 | 必須 | 3件固定（Q-05回答「常に3件」）。フォームでは `list: { min: 3, max: 3 }` |
-| `label` | 文字列 | 必須 | 英語の小見出し（Music / Game / Vlog など） |
+| `items` | 配列 | 必須 | ちょうど3件（Q-05回答「常に3件」）。フォームでは `list: { min: 3, max: 3 }` |
+| `label` | 文字列 | 必須 | 英語の小見出し。フォームでは選択式（要確認 Q-B2） |
 | `title` | 文字列 | 必須 | — |
 | `text` | 文字列 | 必須 | 1〜2文 |
-| `href` | 文字列 | 必須 | `https://` か `/` で始まる。旅行記の回は、YouTubeではなくサイト内の記事（例: `/travel/castle/utsunomiya/`）へ向ける（残すべき要素 #3） |
-| `youtubeId` | 文字列 | 必須 | `^[A-Za-z0-9_-]{11}$`。サムネイル `https://i.ytimg.com/vi/<id>/hqdefault.jpg` を組み立てる |
-| `event` | 文字列 | 任意 | GA4イベント名 `^[a-z][a-z0-9_]{0,39}$`。省略時は `recommend_click` |
+| `url` | 文字列 | 必須 | YouTube の動画のURL（`https://youtu.be/<ID>`、`https://www.youtube.com/watch?v=<ID>`、`https://www.youtube.com/live/<ID>`、`https://www.youtube.com/shorts/<ID>`。`m.` 付きや、後ろに `?si=` などが付いたものも可）。`site.js` が動画ID（11文字）を取り出し、サムネイル `https://i.ytimg.com/vi/<ID>/hqdefault.jpg` を組み立てる |
+| `href` | 文字列 | 任意 | リンク先を動画以外にしたいときだけ書く。`/` か `https://` で始まる。旅行記の回は、サイト内の記事（例: `/travel/castle/utsunomiya/`）へ向ける（残すべき要素 #3）。書かなければ `url` へリンクする |
+
+### 追加要件B: おすすめ動画のデータ化（段階4a）
+
+- 状態: **Approved**（責任者 藍・W・楽歌、2026-11-30。要確認 Q-B1〜B3 はすべて提案どおり）
+- 追記日: 2026-11-30
+- ブランチ: `feat/recommend-json`（このあと実装も同じブランチ、1つのプルリクエスト）。`travel.json`（段階4b）は今回行わない
+
+#### 要件
+
+| ID | 要件 | 優先度 | 受入条件 | 検証方法 |
+|---|---|---|---|---|
+| REQ-022 | YouTube の URL を貼るだけで、おすすめ動画を差し替えられる | 必須 | Pages CMS の「おすすめ動画」で、見出し・番組名・説明・URL を入れて保存すると、`#radio` のカードとサムネイルが変わる。動画IDの入力は要らない | テスト用ブランチで保存し、ローカル表示で確認 |
+| REQ-023 | リンク先を記事にしたい回だけ、別に入力できる | 必須 | 「リンク先」を入れた回は、カードのリンクがその先になり、サムネイルは `url` の動画のもの。入れない回は動画へリンクする | 宇都宮城の回で確認（残すべき要素 #3） |
+| REQ-024 | ちょうど3件に制限する | 必須 | `.pages.yml` で `list: { min: 3, max: 3 }`。2件や4件では保存できない | テスト用ブランチで確認 |
+| REQ-025 | 読み込めないとき・データが不正なときは、今の3件を出す | 必須 | `index.html` の予備表示（今の3件）はそのまま残す（古くなることは承知のうえ）。`recommend.json` が読めない、3件でない、URL から動画IDが取れない、のどれかなら、予備表示を書き換えない | JSON を外した状態・壊した状態で確認 |
+| REQ-026 | 保存後の検査に `recommend.json` を足す | 必須 | `items` がちょうど3件、各件に `label` `title` `text` `url` があり、`url` から動画IDが取れる、`href` があれば `/` か `https://` で始まる。違反は日本語で場所を出して失敗する。ワークフローの起動条件に `data/recommend.json` を足す | 正しいデータで成功、壊したデータで失敗することを確認 |
+| REQ-027 | `#radio` の構成を壊さない | 必須 | 差し替えるのは `.show-list` の中身（3件のカード）だけ。セクションの位置・見出し・AlternativeRadio の紹介・「このほか、声劇・朗読も…」の一文は変えない（残すべき要素 #8） | 差分と表示で確認 |
+
+#### 表示の作り（`site.js`）
+
+- `data/recommend.json` を、番組表と同じ方法（`fetch`、キャッシュなし）で読む。`#recommendList`（`index.html` の `.show-list` に id を付けるだけ）があるページだけで読む
+- 3件すべてが正しいときだけ、予備表示を消してカードを作り直す。作りは今の HTML と同じ（`a.card-link.show` > `.thumb` > `img`、`.en`、`h3`、`.body`）。文字は `textContent` だけで入れる
+- 動画IDの取り出し: `youtu.be/<ID>`、`youtube.com/watch?v=<ID>`、`youtube.com/live/<ID>`、`youtube.com/shorts/<ID>`（`www.` `m.` あり・なし）から、英数字と `-` `_` の11文字を取り出す。それ以外の URL は不正とみなす
+- リンク: `href` があればそれ、無ければ `url`。`https://` のリンクは今と同じく新しいタブ（`target="_blank" rel="noopener"`）、`/` で始まるサイト内のリンクは同じタブで開く
+- サムネイル: `width="480" height="360" loading="lazy" decoding="async" alt=""`（今と同じ）
+- GA4: カードに付けるイベント名は `recommend_click` に統一する案（要確認 Q-B1）。どの動画かは、送信される `link_url` で見分けられる
+
+#### Pages CMS（`.pages.yml`）
+
+- 「おすすめ動画」を `type: file`、`path: data/recommend.json` で追加
+- `items` は `type: object`、`list: { min: 3, max: 3 }`
+- 「見出し」（`label`）は選択式、「番組名」「説明」は必須、「YouTube の URL」は必須で `pattern` で形を確かめる、「リンク先（記事にしたいときだけ）」は任意で `pattern`（`/` か `https://`）
+- テスト用ブランチ（`cms-test-3`）で、3件の制限・URL の形・リンク先の有無を試してから `main` に入れる。`main` で試さない
+
+#### リスク
+
+| ID | リスク | 対策 |
+|---|---|---|
+| R-B1 | GA4 のイベント名が変わり、これまでの3つの名前（`recommend_littlebusters_click` など）と数字がつながらない | Q-B1 で決める。統一しない場合は、任意の `event` 項目を残す |
+| R-B2 | 予備表示（今の3件）と JSON の中身が食い違っていく | 承知のうえで残す（責任者の決定）。読み込めたときは JSON が優先される |
+| R-B3 | YouTube のサムネイルの URL が変わる、または動画が非公開になる | サムネイルが出なくてもカードの文字とリンクは残る。保存後の検査は URL の形だけを見る |
+
+#### 要確認（追加要件B）
+
+| ID | 確認したいこと | 提案 |
+|---|---|---|
+| Q-B1 | GA4 のイベント名 | `recommend_click` に統一する（フォームの入力項目を増やさないため） |
+| Q-B2 | 「見出し」（`label`）の選び方 | 選択式で `Music` `Game` `Vlog` `Radio` `Drama` `Special` の6つ |
+| Q-B3 | `recommend.json` の最初の中身 | 今の3件をそのまま入れる（LITTLE BUSTERS、JSP3作品クリア耐久、城攻め見聞録 #3 宇都宮城。宇都宮城はリンク先を記事にする） |
+
+#### 確認の結果（2026-11-30）
+
+- 表示: JSON から3件が描かれ、宇都宮城の回は記事へのリンク（同じタブ）になった（残すべき要素 #3）。`#radio` の見出し・紹介・「このほか…」の一文は変わらない（#8）。1件でも不正なら予備表示の3件が残る。幅390pxで崩れない
+- 保存後の検査: 正しいデータで成功し、件数違い・動画IDの取れない URL・空の番組名・`//` で始まるリンク先で失敗した
+- Pages CMS（テスト用ブランチ `cms-test-3`、`9079b8e`）: 1件目の URL を `https://www.youtube.com/watch?v=zljBCXmJz9M` に変えて保存できた（保存後の検査にも通った）。URL `https://example.com/` と、リンク先 `travel/` は、保存前に知らせが出て止まった（責任者のスクリーンショットで確認）。件数を増減したときの動きは記録なし
 
 ### `data/travel.json`（新規・旅行記の連載と記事カード）
 
@@ -357,7 +418,7 @@ Pages CMS で足りない場合（特に、条件付き必須・日付の自動�
 | REQ-001 | 番組表をフォームで編集できる | 必須 | 7日ぶんの時刻・番組名・種類・放送なしを入力し保存すると、`data/schedule.json` が現行スキーマのまま更新される | 保存後のJSONを `python -m json.tool` で検査し、ローカル表示で `#week` `#weekList` `#nextOnAir` を確認 |
 | REQ-002 | 更新情報をフォームで編集できる | 必須 | 最大5件を超えて保存できない。`date` が `yyyy-MM-dd` で保存される | 6件目を追加しようとして拒否されること。※ `updates.json` をフォーム化する段階で満たす。現在はコード編集のため対象外 |
 | REQ-003 | 入力ミスで表示が壊れない | 必須 | 時刻の書式違い、`kind` の範囲外、`https://` 以外のURLを保存できない、または保存しても表示側で無効化される | 誤入力を試し、保存可否と表示を確認 |
-| REQ-004 | おすすめ動画3件をフォームで差し替えられる | 高 | YouTubeのURLかIDと説明文を入れると、`#radio` のカードとサムネイルが変わる | ローカル表示と390px表示 |
+| REQ-004 | おすすめ動画3件をフォームで差し替えられる | 高 | YouTubeのURLと説明文を入れると（詳しくは追加要件B）、`#radio` のカードとサムネイルが変わる | ローカル表示と390px表示 |
 | REQ-005 | 旅行記の最新話をデータ1か所で更新できる | 高 | `travel.json` に回を足すと、トップ `#doors` の「最新話」リンクが変わる | ローカル表示、リンク先の実在確認 |
 | REQ-006 | データ化した後も「残すべき要素」が消えない | 必須 | 下の「残すべき要素」の表がすべて残っている | 改修前後の `index.html` を比較し、表の各要素を目視とセレクタで確認 |
 | REQ-007 | 既存のJSONのパスと項目名を変えない | 必須 | `data/schedule.json` `data/updates.json` のURLと項目が同じ | 改修前後のJSONの項目を比較 |
@@ -512,7 +573,8 @@ R-10 の備えとして検討した案です。2026-11-30、`check-test` ブラ�
 | 2 | 既存2ファイルのフォーム編集を本番運用にする。Pages CMS 版の週次更新手順書を作り、`SCHEDULE_UPDATE_v2.md` から案内する。`.pages.yml` に必須・件数制限・`pattern` を入れる（テスト用ブランチ `cms-test-2` で試してから）。予備表示の扱い（Q-06、旧段階3）も同じプルリクエストで行う | `.pages.yml`、`docs/site-editor/weekly-update.md`、`SCHEDULE_UPDATE_v2.md`、`index.html` の `#week` `#weekList` `#nextOnAir` `#issueRange` `#weekPeriod`、`AGENTS.md` `CLAUDE.md` の予備表示の規則、`.github/scripts/check_site_data.py`（半角数字だけを許す修正） | 責任者が手順書だけで1週分を更新できる（REQ-008）。`cms-test-2` で、入力ミスが保存前に止まり、正しい入力が保存できる（テスト手順 8 で確認済み。空の1日は保存前に止まらず、保存後の検査で検知） |
 | 2b | 保存後の自動チェックを入れる。Pages CMS の保存先は `main` のままとし、`main` への push で `data/schedule.json` か `data/updates.json` が変わったとき（手動実行も可）、GitHub Actions でこの文書のスキーマに合っているかを検査する。Python の標準ライブラリだけで書き、新しいツールや外部サービスは増やさない。失敗は GitHub 標準の失敗メールで知らせる。段階1の結果（`note` を必須キーから外す）を反映した要件定義書と同じプルリクエストに入れる | `.github/workflows/check-site-data.yml` `.github/scripts/check_site_data.py` | 正しいデータ（`note` が無いものを含む）で成功し、`period` `range` `days` の欠落・`days` の件数違い・曜日の順番違い・放送の日の `time`（HH:MM）`title` `kind` の不備・`https://` 以外の `url`・`items` の6件以上・`date`（yyyy-MM-dd）`displayDate` `text` の不備で失敗し、場所と内容が日本語でログに出る |
 | 3 | （段階2に統合。Q-06 は (b) に決定） | — | — |
-| 4 | `recommend.json` と `travel.json` を追加し、`site.js` に描画処理を足す。トップの `#radio` と `#doors` の最新話に適用 | `data/recommend.json` `data/travel.json` `assets/site.js` `index.html`（idの付与） | REQ-004〜006。残すべき要素8項目の確認、390px表示、リンク・画像パスの実在、GA4イベント名の確認 |
+| 4a | `recommend.json` を追加し、トップの `#radio` のおすすめ3件に適用（追加要件B） | `data/recommend.json` `assets/site.js` `index.html`（idの付与のみ）`.pages.yml` `.github/scripts/check_site_data.py` `.github/workflows/check-site-data.yml` | REQ-004、REQ-022〜027。残すべき要素 #3・#8 の確認、390px表示、GA4イベント名の確認 |
+| 4b | `travel.json` を追加し、トップの `#doors` の最新話に適用 | `data/travel.json` `assets/site.js` `index.html`（idの付与） | REQ-005〜006。今回は行わない |
 | 5 | `works.json` を追加し、トップの企業向け帯と `business/` の数字に適用 | `data/works.json` `assets/site.js` `index.html` `business/index.html` | REQ-011 |
 | 6 | 必要に応じて方式(b)を再検討 | 未定 | Q-03（後の段階でのみ検討） |
 | 7 | AGENTS.md に「残すべき要素」の正式な表を追加し、この要件定義書の「リポジトリ外で管理」の記述を AGENTS.md 参照に変える。**全段階の最後に行う** | `AGENTS.md` `docs/site-editor/requirements.md` | AGENTS.md に正式な表の8項目があり、要件定義書が AGENTS.md を参照している |
