@@ -1,4 +1,4 @@
-"""data/schedule.json と data/updates.json の形を検査する。
+"""data/schedule.json・data/updates.json・data/recommend.json の形を検査する。
 
 docs/site-editor/requirements.md の「データ構造（JSONスキーマ案）」に合わせている。
 Python の標準ライブラリだけを使う。問題があれば日本語で場所と内容を出し、終了コード1で終わる。
@@ -18,6 +18,14 @@ KINDS = ["radio", "sing", "act", "game", "vlog", "sp"]
 TIME_RE = re.compile(r"^[0-9]{2}:[0-5][0-9]$")
 DATE_RE = re.compile(r"^[0-9]{4}-[0-9]{2}-[0-9]{2}$")
 MAX_UPDATES = 5
+RECOMMEND_COUNT = 3
+# assets/site.js の YT_PATTERNS と同じ形（動画IDは英数字と - _ の11文字）
+YT_PATTERNS = [
+    re.compile(r"^https://youtu\.be/([A-Za-z0-9_-]{11})(?:[?#&/]|$)", re.ASCII),
+    re.compile(r"^https://(?:www\.|m\.)?youtube\.com/watch\?(?:[^#]*&)?v=([A-Za-z0-9_-]{11})(?:[&#]|$)", re.ASCII),
+    re.compile(r"^https://(?:www\.|m\.)?youtube\.com/(?:live|shorts)/([A-Za-z0-9_-]{11})(?:[?#&/]|$)", re.ASCII),
+]
+SAFE_LINK_RE = re.compile(r"^(?:/(?!/)|https://)[^\s\"'<>]*$")
 
 errors = []
 
@@ -141,6 +149,45 @@ def check_updates(path, data):
             error(path, where, "text がありません")
 
 
+def youtube_id(url):
+    for pattern in YT_PATTERNS:
+        m = pattern.match(url.strip())
+        if m:
+            return m.group(1)
+    return None
+
+
+def check_recommend(path, data):
+    """おすすめ動画（要件定義書 追加要件B）。ちょうど3件、URL から動画IDが取れること。"""
+    if not isinstance(data, dict):
+        error(path, "ファイル全体", "一番外側が { } ではありません")
+        return
+    if "items" not in data:
+        error(path, "一番外側", "キー「items」がありません")
+        return
+    items = data["items"]
+    if not isinstance(items, list):
+        error(path, "items", "配列（[ ]）ではありません")
+        return
+    if len(items) != RECOMMEND_COUNT:
+        error(path, "items", f"ちょうど{RECOMMEND_COUNT}件必要ですが、{len(items)}件あります")
+
+    for i, item in enumerate(items):
+        where = f"items[{i}]"
+        if not isinstance(item, dict):
+            error(path, where, "{ } ではありません")
+            continue
+        for key in ["label", "title", "text", "url"]:
+            if not is_text(item.get(key)):
+                error(path, where, f"{key} がありません")
+        url = item.get("url")
+        if is_text(url) and youtube_id(url) is None:
+            error(path, where, f"url「{url}」から YouTube の動画IDを取り出せません（例: https://youtu.be/xxxxxxxxxxx）")
+        href = item.get("href")
+        if href not in (None, "") and not (isinstance(href, str) and SAFE_LINK_RE.match(href.strip())):
+            error(path, where, f"href「{href}」は「/」か「https://」で始めてください")
+
+
 def main():
     root = sys.argv[1] if len(sys.argv) > 1 else "."
     schedule = load(root, "data/schedule.json")
@@ -149,11 +196,14 @@ def main():
     updates = load(root, "data/updates.json")
     if updates is not None:
         check_updates("data/updates.json", updates)
+    recommend = load(root, "data/recommend.json")
+    if recommend is not None:
+        check_recommend("data/recommend.json", recommend)
 
     if errors:
         print(f"\n検査で {len(errors)} 件の問題が見つかりました。")
         return 1
-    print("data/schedule.json と data/updates.json の検査に通りました。")
+    print("data/schedule.json・data/updates.json・data/recommend.json の検査に通りました。")
     return 0
 
 

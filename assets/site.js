@@ -3,6 +3,7 @@
    - ハンバーガーメニュー（Escape・フォーカス復帰つき）
    - data/schedule.json から番組表を描画（PC=表 / スマホ=リスト）
    - data/updates.json から更新情報を描画
+   - data/recommend.json からおすすめ動画を描画
    - GA4 イベント送信
    DOM生成は textContent のみ。innerHTML へ外部データを流し込まないこと。
    ========================================================================= */
@@ -277,6 +278,72 @@
     });
   }
 
+  /* ---------------- おすすめ動画（data/recommend.json） ----------------
+     YouTube の URL から動画ID（11文字）を取り出し、サムネイルを組み立てる。
+     3件すべてが正しいときだけ作り直し、そうでなければ HTML の予備表示を残す */
+  var YT_PATTERNS = [
+    /^https:\/\/youtu\.be\/([A-Za-z0-9_-]{11})(?:[?#&/]|$)/,
+    /^https:\/\/(?:www\.|m\.)?youtube\.com\/watch\?(?:[^#]*&)?v=([A-Za-z0-9_-]{11})(?:[&#]|$)/,
+    /^https:\/\/(?:www\.|m\.)?youtube\.com\/(?:live|shorts)\/([A-Za-z0-9_-]{11})(?:[?#&/]|$)/
+  ];
+  function youtubeId(url) {
+    var s = String(url || '').trim();
+    for (var i = 0; i < YT_PATTERNS.length; i++) {
+      var m = YT_PATTERNS[i].exec(s);
+      if (m) return m[1];
+    }
+    return null;
+  }
+
+  var SAFE_LINK = /^(?:\/(?!\/)|https:\/\/)[^\s"'<>]*$/;
+
+  function renderRecommend(data) {
+    var list = document.getElementById('recommendList');
+    var items = Array.isArray(data.items) ? data.items : [];
+    if (!list || items.length !== 3) return;
+
+    var cards = [];
+    for (var i = 0; i < items.length; i++) {
+      var it = items[i] || {};
+      var id = youtubeId(it.url);
+      var href = it.href ? String(it.href).trim() : String(it.url || '').trim();
+      if (!id || !it.label || !it.title || !it.text || !SAFE_LINK.test(href)) return;  /* 1件でも不正なら予備表示のまま */
+      cards.push({ id: id, href: href, label: it.label, title: it.title, text: it.text });
+    }
+
+    list.textContent = '';
+    cards.forEach(function (c) {
+      var li = document.createElement('li');
+      var a = el('a', 'card-link show');
+      a.href = c.href;
+      if (/^https:\/\//.test(c.href)) {
+        a.target = '_blank';
+        a.rel = 'noopener';
+      }
+      a.setAttribute('data-analytics-event', 'recommend_click');
+
+      var thumb = el('div', 'thumb');
+      var img = document.createElement('img');
+      img.src = 'https://i.ytimg.com/vi/' + c.id + '/hqdefault.jpg';
+      img.width = 480;
+      img.height = 360;
+      img.loading = 'lazy';
+      img.decoding = 'async';
+      img.alt = '';
+      thumb.appendChild(img);
+
+      var body = document.createElement('div');
+      body.appendChild(el('p', 'en', c.label));
+      body.appendChild(el('h3', null, c.title));
+      body.appendChild(el('p', 'body', c.text));
+
+      a.appendChild(thumb);
+      a.appendChild(body);
+      li.appendChild(a);
+      list.appendChild(li);
+    });
+  }
+
   /* ---------------- 記事ページ：動画のクリック再生 ---------------- */
   Array.prototype.forEach.call(document.querySelectorAll('.vid-facade'), function (btn) {
     btn.addEventListener('click', function () {
@@ -313,5 +380,8 @@
   }
   if (document.getElementById('updatesList')) {
     getJSON(base + 'data/updates.json').then(renderUpdates).catch(function () { /* 同上 */ });
+  }
+  if (document.getElementById('recommendList')) {
+    getJSON(base + 'data/recommend.json').then(renderRecommend).catch(function () { /* 同上 */ });
   }
 })();

@@ -67,3 +67,44 @@ content:
     label: 更新情報（コード表示）
     type: file
     path: data/updates.json
+
+  - name: recommend
+    label: おすすめ動画（トップの3件）
+    type: file
+    path: data/recommend.json
+    format: json
+    fields:
+      - name: items
+        label: おすすめ動画（ちょうど3件）
+        type: object
+        list:
+          min: 3
+          max: 3
+        fields:
+          - name: label
+            label: 見出し（英語の小見出し）
+            type: select
+            required: true
+            options:
+              values: [Music, Game, Vlog, Radio, Drama, Special]
+          - name: title
+            label: 番組名
+            type: string
+            required: true
+          - name: text
+            label: 説明（1〜2文）
+            type: string
+            required: true
+          - name: url
+            label: YouTube の URL（貼るだけ。サムネイルはここから作ります）
+            type: string
+            required: true
+            pattern:
+              regex: '^https://(youtu\.be/|(www\.|m\.)?youtube\.com/(watch\?(.*&)?v=|live/|shorts/))[A-Za-z0-9_-]{11}([?&#/].*)?$'
+              message: YouTube の動画のURLを貼ってください（例：https://youtu.be/xxxxxxxxxxx）
+          - name: href
+            label: リンク先（動画ではなく記事に飛ばしたいときだけ。例：/travel/castle/utsunomiya/）
+            type: string
+            pattern:
+              regex: '^(/[^/\s]\S*|https://\S+)?$'
+              message: 「/」か「https://」で始まる形で入れてください（動画に飛ばすなら空欄）

@@ -240,7 +240,8 @@ if(v==='l')document.documentElement.setAttribute('data-fontsize','l');}catch(e){
       </div>
     </div>
     <div class="show-side">
-      <ul class="show-list">
+      <!-- おすすめ動画。data/recommend.json を読めたときは、その3件で作り直す。下は読み込めなかったときの予備表示（古くなることは承知のうえで残す。要件定義書 追加要件B） -->
+      <ul class="show-list" id="recommendList">
         <li>
           <a class="card-link show" href="https://youtu.be/zljBCXmJz9M" target="_blank" rel="noopener" data-analytics-event="recommend_littlebusters_click">
             <div class="thumb"><img src="https://i.ytimg.com/vi/zljBCXmJz9M/hqdefault.jpg" width="480" height="360" loading="lazy" decoding="async" alt=""></div>
