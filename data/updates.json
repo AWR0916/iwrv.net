@@ -1,5 +1,11 @@
 {
   "items": [
+        {
+      "date": "2026-12-01",
+      "displayDate": "2026.12.01",
+      "text": "旅行記「前橋城を歩く」を公開",
+      "href": "/travel/castle/maebashi/"
+    },
     {
       "date": "2026-11-29",
       "displayDate": "2026.11.29",
