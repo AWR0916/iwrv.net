@@ -380,7 +380,7 @@ HTMLとCSSを知らない人でも、フォームから安全に中身を更新�
 2. 「回の名前」を新しい回の名前（例: 前橋城）にし、「リンク先」で `/travel/castle/<城>/` を選んで Save を押す
 3. Actions の「Site data check」が緑になることを確かめる（ページが無いと「記事を公開してから選んでください」で失敗する）
 4. `https://iwrv.net/` で、「読む」の「最新話：◯◯」が新しい記事に飛ぶことを確かめる
-5. 必要なら、更新情報（`data/updates.json`）に「旅行記「◯◯」を公開」を足す（最大5件）
+5. 更新情報（`data/updates.json`）の先頭に「旅行記「◯◯を歩く」を公開」を、公開日・リンク先つきで1件足す。5件を超えたら一番古いものを消す
 
 第4話（前橋城）の例: A で `travel/castle/maebashi/index.html` と選択肢 `/travel/castle/maebashi/` を同じプルリクエストに入れ、マージ後に B で名前「前橋城」・リンク先 `/travel/castle/maebashi/` を保存する。
 
