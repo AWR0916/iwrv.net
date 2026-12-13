@@ -1,51 +1,50 @@
 {
-  "period": "2026年12月2週",
-  "range": "2026.12.07 — 12.13",
+  "period": "2026年12月3週",
+  "range": "2026.12.14 — 12.20",
   "days": [
     {
-      "date": "7",
+      "date": "14",
       "dow": "MON",
       "time": "21:00",
-      "title": "AlternativeRadio #39",
+      "title": "AlternativeRadio #40",
       "genre": "ラジオ番組",
       "kind": "radio"
     },
     {
-      "date": "8",
+      "date": "15",
       "dow": "TUE",
       "time": "20:00",
-      "title": "歴史の終わり 革命的建国物語 #2",
-      "genre": "ゲーム",
-      "kind": "game"
+      "title": "声劇コラボwith子乃星こぼねさん",
+      "genre": "声劇",
+      "kind": "act"
     },
     {
-      "date": "9",
+      "date": "16",
       "dow": "WED",
       "off": "おやすみ"
     },
     {
-      "date": "10",
+      "date": "17",
       "dow": "THU",
       "off": "おやすみ"
     },
     {
-      "date": "11",
+      "date": "18",
       "dow": "FRI",
       "time": "21:00",
-      "title": "#そらっか コラボ 12月無限マシュマロ回答編",
+      "title": "霞が関文学早押しクイズ90'sアニソン編",
       "genre": "コラボ",
       "kind": "sp"
     },
     {
-      "date": "12",
+      "date": "19",
       "dow": "SAT",
-      "time": "21:00",
-      "title": "APEXいい声カスタム審査員出演",
-      "genre": "ゲーム",
+      "time": "20:00",
+      "title": "大切なお知らせ",
       "kind": "sp"
     },
     {
-      "date": "13",
+      "date": "21",
       "dow": "SUN",
       "off": "未定"
     }
