@@ -13,6 +13,10 @@
 .radio-cover .radio-name{ font-family:var(--f-en); font-style:italic; font-weight:600; letter-spacing:.01em; color:var(--purple); }
 .radio-cover .cover-lead{ margin-top:14px; }
 .radio-cover .nb{ white-space:nowrap; }
+/* 番組のキービジュアルは16:9で文字入りのため、切り抜かずに全体を見せる */
+.radio-cover .cover-photo{ min-height:0; align-self:center; aspect-ratio:16/9; border-left:0; }
+.radio-cover .cover-photo picture{ height:auto; }
+.radio-cover .cover-photo img{ height:auto; aspect-ratio:16/9; object-fit:cover; object-position:50% 50%; }
 
 /* ---- 番組について ---- */
 .radio-about{ font-family:var(--f-mincho); font-size:1.2rem; font-weight:700; line-height:2; max-width:36em; }
@@ -66,6 +70,7 @@
 
 @media (max-width:760px){
   .radio-cover h1{ font-size:1.7rem; }
+  .radio-cover .cover-photo{ height:auto; max-height:none; border-bottom:1px solid var(--hair-p); }
   .radio-about{ font-size:1.06rem; line-height:1.95; }
   .corner-list{ grid-template-columns:1fr; }
   .corner{ padding:14px 0 16px; }
