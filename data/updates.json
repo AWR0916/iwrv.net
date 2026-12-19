@@ -1,5 +1,11 @@
 {
   "items": [
+    {
+      "date": "2026-12-19",
+      "displayDate": "2026.12.19",
+      "text": "ラジオ番組「AlternativeRadio」の番組ページを公開",
+      "href": "/radio/"
+    },
         {
       "date": "2026-12-01",
       "displayDate": "2026.12.01",
@@ -23,12 +29,6 @@
       "displayDate": "2026.09.17",
       "text": "旅行記「行田・忍城と石田堤を歩く」を公開",
       "href": "/travel/castle/oshi/"
-    },
-    {
-      "date": "2026-09-17",
-      "displayDate": "2026.09.17",
-      "text": "プロフィールページを公開",
-      "href": "/profile/"
     }
   ]
 }
