@@ -1,6 +1,8 @@
-"""data/schedule.json・data/updates.json・data/recommend.json・data/works.json・data/travel.json の形を検査する。
+"""data/schedule.json・data/updates.json・data/recommend.json・data/works.json・data/travel.json・
+data/radio.json・data/radio-pinned.json の形を検査する。
 
-docs/site-editor/requirements.md の「データ構造（JSONスキーマ案）」に合わせている。
+docs/site-editor/requirements.md の「データ構造（JSONスキーマ案）」と、
+docs/radio/requirements.md（ラジオの2ファイル）に合わせている。
 Python の標準ライブラリだけを使う。問題があれば日本語で場所と内容を出し、終了コード1で終わる。
 
 使い方: python3 .github/scripts/check_site_data.py [リポジトリのルート]
@@ -250,6 +252,78 @@ def check_travel(path, data, root):
         error(path, "latest", f"path「{page}」のページ（{page.strip('/')}/index.html）がありません。記事を公開してから選んでください")
 
 
+RADIO_RECENT_MAX = 10
+
+
+def check_radio_episode(path, where, ep):
+    if not isinstance(ep, dict):
+        error(path, where, "{ } ではありません")
+        return
+    no = ep.get("no")
+    if not isinstance(no, int) or isinstance(no, bool) or no < 1:
+        error(path, where, f"no（回数）は1以上の整数にしてください（「{no}」になっています）")
+    if not is_text(ep.get("title")):
+        error(path, where, "title がありません")
+    url = ep.get("url")
+    if not is_text(url):
+        error(path, where, "url がありません")
+    elif youtube_id(url) is None:
+        error(path, where, f"url「{url}」から YouTube の動画IDを取り出せません")
+    published = ep.get("published")
+    if published not in (None, ""):
+        if not (isinstance(published, str) and DATE_RE.match(published)):
+            error(path, where, f"published「{published}」が yyyy-MM-dd の形ではありません")
+        else:
+            try:
+                datetime.date.fromisoformat(published)
+            except ValueError:
+                error(path, where, f"published「{published}」は存在しない日付です")
+
+
+def check_radio(path, data):
+    """ラジオの最新回（docs/radio/requirements.md REQ-R12）。Actions が自動で書く。"""
+    if not isinstance(data, dict):
+        error(path, "ファイル全体", "一番外側が { } ではありません")
+        return
+    if "latest" not in data:
+        error(path, "一番外側", "キー「latest」がありません")
+    else:
+        check_radio_episode(path, "latest", data["latest"])
+    recent = data.get("recent")
+    if recent is None:
+        return
+    if not isinstance(recent, list):
+        error(path, "recent", "配列（[ ]）ではありません")
+        return
+    if len(recent) > RADIO_RECENT_MAX:
+        error(path, "recent", f"{RADIO_RECENT_MAX}件以下にしてください（{len(recent)}件あります）")
+    for i, ep in enumerate(recent):
+        check_radio_episode(path, f"recent[{i}]", ep)
+
+
+def check_radio_pinned(path, data):
+    """ラジオの特番（docs/radio/requirements.md REQ-R13）。Pages CMS で手で入れる。空なら自動の最新回を出す。"""
+    if not isinstance(data, dict):
+        error(path, "ファイル全体", "一番外側が { } ではありません")
+        return
+    pinned = data.get("pinned")
+    if pinned is None:
+        return  # Pages CMS は空の値を保存しないため、キーごと無いことがある
+    if not isinstance(pinned, dict):
+        error(path, "pinned", "{ } ではありません")
+        return
+    title = pinned.get("title")
+    if title is not None and not isinstance(title, str):
+        error(path, "pinned", "title は文字にしてください")
+    url = pinned.get("url")
+    if url in (None, ""):
+        if is_text(title):
+            error(path, "pinned", "番組名が入っているのに url がありません（特番を出さないときは両方とも空欄にします）")
+        return
+    if not isinstance(url, str) or youtube_id(url) is None:
+        error(path, "pinned", f"url「{url}」から YouTube の動画IDを取り出せません（例: https://youtu.be/xxxxxxxxxxx）")
+
+
 def main():
     root = sys.argv[1] if len(sys.argv) > 1 else "."
     schedule = load(root, "data/schedule.json")
@@ -267,11 +341,17 @@ def main():
     travel = load(root, "data/travel.json")
     if travel is not None:
         check_travel("data/travel.json", travel, root)
+    radio = load(root, "data/radio.json")
+    if radio is not None:
+        check_radio("data/radio.json", radio)
+    radio_pinned = load(root, "data/radio-pinned.json")
+    if radio_pinned is not None:
+        check_radio_pinned("data/radio-pinned.json", radio_pinned)
 
     if errors:
         print(f"\n検査で {len(errors)} 件の問題が見つかりました。")
         return 1
-    print("data/schedule.json・data/updates.json・data/recommend.json・data/works.json・data/travel.json の検査に通りました。")
+    print("data/schedule.json・data/updates.json・data/recommend.json・data/works.json・data/travel.json・data/radio.json・data/radio-pinned.json の検査に通りました。")
     return 0
 
 

@@ -29,9 +29,11 @@
 ### サイト構成
 
 - `index.html`: トップページ（今週号）
-- `business/` `profile/` `privacy/` `travel/` `travel/castle/<城>/`: 各ページ（`index.html`）
+- `business/` `profile/` `privacy/` `radio/` `travel/` `travel/castle/<城>/`: 各ページ（`index.html`）
 - `assets/site.css` `assets/site.js`: 全ページ共通のCSSとJavaScript
+- `assets/radio.css` `assets/radio.js`: ラジオ番組ページ（`radio/`）だけで使うCSSとJavaScript
 - `data/schedule.json`: 今週の番組表 ／ `data/updates.json`: サイト更新情報
+- `data/radio.json`: ラジオの最新回とその前の3回（Actions「Radio latest episode」が自動で書く） ／ `data/radio-pinned.json`: ラジオの特番（Pages CMS で手で入れる）
 - `sitemap.xml` `robots.txt` `CNAME`: 公開設定
 - `AGENTS.md` `CLAUDE.md`: AI作業の規則（`CLAUDE.md` は本ファイルを読み込み、作業開始時の手順を補足します）
 
@@ -50,7 +52,7 @@
 
 ### 残すべき要素（消さない・古い内容に戻さない）
 
-`index.html` を変更・データ化・書き戻しするときも、次の9項目を消したり古い内容に戻したりしません。2026-09-20 の先祖返り事故をきっかけに作られた表です（経緯と詳細は `docs/site-editor/requirements.md`）。行番号は 2026-12-01（`7945a61`）時点の目安です。変更後は目印で探して確かめます。
+`index.html` を変更・データ化・書き戻しするときも、次の10項目を消したり古い内容に戻したりしません（#10 はラジオ番組ページ `radio/index.html` の項目）。2026-09-20 の先祖返り事故をきっかけに作られた表です（経緯と詳細は `docs/site-editor/requirements.md`）。行番号は 2026-12-01（`7945a61`）時点の目安です。変更後は目印で探して確かめます。
 
 | # | 追加日 | 箇所 | 残すもの | 目印（行の目安） | データ化との関係 |
 | --- | --- | --- | --- | --- | --- |
@@ -63,6 +65,7 @@
 | 7 | 2026-10-11 | 表紙の下 | 3つの入口 `#doors`（見る／読む／応援する） | `#doors`（160–191行） | 「読む」の最新話リンク `#travelLatest` の文字と `href` だけを `data/travel.json` で差し替える。ほかは HTML に固定 |
 | 8 | 2026-10-11 | 番組表の次 | 「ラジオ番組とおすすめ動画」`#radio` | `#radio`（227–280行） | おすすめ3件（`#recommendList` の中身）だけを `data/recommend.json` で差し替える。位置・見出し・AlternativeRadio の紹介・「このほか…」の一文は HTML に固定 |
 | 9 | 2026-11-30 | 番組表まわりの予備表示 | 日付を含まない X への案内（`#nextOnAir`「最新の予定は X（@i_w_r_v）でお知らせしています」、`#issueRange`「WEEKLY SCHEDULE」、`#weekPeriod` は空欄、`#week` `#weekList` は X への案内）。**今週の番組や日付に戻さない** | `#issueRange`（130行）、`#nextOnAir`（140行）、`#weekPeriod`（198行）、`#week`（211行）、`#weekList`（216行） | 表示は `data/schedule.json` から描く。予備表示は週ごとに直さない |
+| 10 | 2026-12-19 | ラジオ番組ページ `radio/` | 7つの節（表紙・番組について `#about`・コーナー紹介 `#corners`・最新回 `#latest`・バックナンバー `#episodes`・お便り `#letters`・ラジオCM募集 `#cm`）と、お便り・CM応募のフォームへのボタン。コーナー紹介は画像にせず文字で残す | `radio/index.html` の各 `section` の `id` | 次回の放送は `data/schedule.json` の `radio` の日、最新回とバックナンバーは `data/radio.json`、特番は `data/radio-pinned.json` から描く。節の並び・見出し・番組紹介・コーナーの文・フォームのリンクは HTML に固定。予備表示（最新回とバックナンバー）は週ごとに直さない |
 
 ### 旅行記の新しい回を公開するとき
 
@@ -80,6 +83,7 @@
 - 利用者が加えた変更を戻しません。`force push`、`reset --hard`、既存変更の巻き戻しを行いません。
 - 週次スケジュール画像を追加する場合は同じファイル名で上書きせず、週ごとに新しいファイル名を付けます。ブラウザキャッシュで古い画像が残るのを防ぐためです（現在の番組表は画像を使いません）。
 - 番組表は `data/schedule.json`、更新情報は `data/updates.json` を編集します。`index.html` 内の番組表と更新情報は読み込み失敗時の予備表示で、週ごとに直しません（2026-11-30 決定、`docs/site-editor/requirements.md` Q-06）。番組表の予備表示（`#issueRange` `#nextOnAir` `#weekPeriod` `#week` `#weekList`）は日付を含まない案内にしてあり、今週の番組や日付に書き戻しません。更新情報の予備表示（`#updatesList`）は、古くなることを承知で残しています。
+- `data/radio.json` は Actions「Radio latest episode」（`.github/workflows/update-radio-latest.yml`）が再生リストから自動で書き換えます（`latest` と `recent`）。人やAIの作業では書き換えません。特番を出すときは Pages CMS の「ラジオの特番」（`data/radio-pinned.json`）を使います。Actions も `main` に直接コミットするので、作業の始めに `git pull` する決まりはそのまま守ります（判断の理由は `docs/radio/adr-001-latest-auto-update.md`）。
 - `data/updates.json` には閲覧者に関係する更新だけを記載し、最大5件に保ちます。Analytics設定や内部的な文言調整は記載しません。
 - X APIと投稿埋め込み、VRoid Hubのiframe、Instagramを使用しません。いずれも不採用または撤去済みです。
 
@@ -94,7 +98,7 @@
 `main` へ反映する前に、次をすべて確認します。
 
 - HTMLの主要タグの開始数と終了数が一致すること
-- `data/schedule.json` と `data/updates.json` がJSONとして妥当であること
+- `data/` のJSON（番組表・更新情報・おすすめ動画・実績・旅行記の最新話・ラジオの最新回と特番）が `python3 -I .github/scripts/check_site_data.py .` の検査に通ること
 - 追加・変更した画像パスが実在し、大文字・小文字まで一致すること
 - リンク切れと、未設定の `href="#"` が残っていないこと
 - 幅390pxでの表示に崩れ、重なり、横方向のはみ出しが無いこと
