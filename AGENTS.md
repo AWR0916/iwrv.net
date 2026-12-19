@@ -63,7 +63,7 @@
 | 5 | 2026-10-07〜08 | フッター | 「プライバシーポリシー」「Travel」「Profile」 | `footer.foot`（357–358、365行） | HTML に固定 |
 | 6 | 2026-10-07〜08 | スマホ固定ボタン | 「今週の放送を見る」→ `https://www.youtube.com/@i_w_r_v/streams` | `.sticky-cta`（372行） | HTML に固定 |
 | 7 | 2026-10-11 | 表紙の下 | 3つの入口 `#doors`（見る／読む／応援する） | `#doors`（160–191行） | 「読む」の最新話リンク `#travelLatest` の文字と `href` だけを `data/travel.json` で差し替える。ほかは HTML に固定 |
-| 8 | 2026-10-11 | 番組表の次 | 「ラジオ番組とおすすめ動画」`#radio` | `#radio`（227–280行） | おすすめ3件（`#recommendList` の中身）だけを `data/recommend.json` で差し替える。位置・見出し・AlternativeRadio の紹介・「このほか…」の一文は HTML に固定 |
+| 8 | 2026-10-11 | 番組表の次 | 「ラジオ番組とおすすめ動画」`#radio` | `#radio`（227–280行） | おすすめ3件（`#recommendList` の中身）だけを `data/recommend.json` で差し替える。位置・見出し・AlternativeRadio の紹介・「このほか…」の一文は HTML に固定。「番組ページを見る」のリンク先は `radio/`（2026-12-19 に Wix から変更） |
 | 9 | 2026-11-30 | 番組表まわりの予備表示 | 日付を含まない X への案内（`#nextOnAir`「最新の予定は X（@i_w_r_v）でお知らせしています」、`#issueRange`「WEEKLY SCHEDULE」、`#weekPeriod` は空欄、`#week` `#weekList` は X への案内）。**今週の番組や日付に戻さない** | `#issueRange`（130行）、`#nextOnAir`（140行）、`#weekPeriod`（198行）、`#week`（211行）、`#weekList`（216行） | 表示は `data/schedule.json` から描く。予備表示は週ごとに直さない |
 | 10 | 2026-12-19 | ラジオ番組ページ `radio/` | 7つの節（表紙・番組について `#about`・コーナー紹介 `#corners`・最新回 `#latest`・バックナンバー `#episodes`・お便り `#letters`・ラジオCM募集 `#cm`）と、お便り・CM応募のフォームへのボタン。コーナー紹介は画像にせず文字で残す | `radio/index.html` の各 `section` の `id` | 次回の放送は `data/schedule.json` の `radio` の日、最新回とバックナンバーは `data/radio.json`、特番は `data/radio-pinned.json` から描く。節の並び・見出し・番組紹介・コーナーの文・フォームのリンクは HTML に固定。予備表示（最新回とバックナンバー）は週ごとに直さない |
 
