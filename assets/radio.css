@@ -1,0 +1,74 @@
+@charset "UTF-8";
+/* ==========================================================================
+   AlternativeRadio 番組ページ（/radio/）専用スタイル
+   共通の色・文字・部品は assets/site.css を使い、ここには番組ページだけの差分を置く。
+   ========================================================================== */
+
+/* ---- 表紙 ---- */
+.radio-cover h1{
+  font-family:var(--f-mincho); font-size:clamp(1.9rem,3.6vw,3.1rem); font-weight:800;
+  line-height:1.4; letter-spacing:.04em; margin-top:10px;
+}
+.radio-cover h1 b{ color:var(--gold-ink); font-weight:800; }
+.radio-cover .radio-name{ font-family:var(--f-en); font-style:italic; font-weight:600; letter-spacing:.01em; color:var(--purple); }
+.radio-cover .cover-lead{ margin-top:14px; }
+.radio-cover .nb{ white-space:nowrap; }
+
+/* ---- 番組について ---- */
+.radio-about{ font-family:var(--f-mincho); font-size:1.2rem; font-weight:700; line-height:2; max-width:36em; }
+.radio-when{ font-size:.99rem; font-weight:500; margin-top:10px; color:var(--muted-p); }
+.radio-host{ margin-top:30px; padding-top:24px; border-top:1px solid var(--hair-p); }
+.radio-host .profile-name{ font-size:1.36rem; margin-top:4px; }
+
+/* ---- コーナー紹介 ---- */
+.corner-list{
+  display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:0 44px;
+  border-top:2px solid var(--ink);
+}
+.corner{ padding:18px 0 20px; border-bottom:1px solid var(--hair-p); }
+.corner h3{ font-family:var(--f-mincho); font-size:1.14rem; font-weight:700; }
+.corner p{ font-size:.935rem; line-height:1.95; color:var(--muted-p); margin-top:6px; }
+.corner .corner-tag{
+  display:inline-block; margin:0 0 6px; padding:1px 9px; border:1px solid var(--purple);
+  font-size:.78rem; font-weight:700; letter-spacing:.06em; line-height:1.8; color:var(--purple);
+}
+
+/* ---- 最新回 ---- */
+.radio-latest{ display:grid; grid-template-columns:minmax(0,1.25fr) minmax(0,1fr); gap:36px; align-items:start; }
+.radio-latest .vid{ margin-top:0; }
+.radio-latest-body{ border-top:2px solid var(--ink); padding-top:18px; }
+.radio-latest-body .en{ font-family:var(--f-en); font-style:italic; font-size:1.3rem; color:var(--purple); }
+.radio-latest-body h3{ font-family:var(--f-mincho); font-size:1.3rem; font-weight:700; line-height:1.6; margin-top:4px; }
+.radio-latest-note{ font-size:.858rem; color:var(--muted-p); margin-top:12px; }
+.radio-latest-body p + p{ margin-top:12px; }
+
+/* ---- バックナンバー ---- */
+.radio-more{ margin-top:16px; }
+
+/* ---- お便り・CM ---- */
+.radio-box{ max-width:46rem; }
+.radio-box > p{ line-height:2; }
+.radio-points{ margin-top:12px; }
+.radio-points li{ position:relative; padding-left:1.1em; margin-top:6px; line-height:1.9; font-size:.968rem; }
+.radio-points li::before{ content:"—"; position:absolute; left:0; color:var(--gold-ink); }
+.radio-small{ font-size:.858rem; color:var(--muted-p); margin-top:14px; }
+.radio-cm-copy{ font-family:var(--f-mincho); font-size:1.24rem; font-weight:700; line-height:1.8; }
+.radio-box .cover-actions{ margin-top:20px; }
+
+/* ---- 締め ---- */
+.radio-close{ padding-block:34px 44px; }
+.radio-close .foot-copy{ font-family:var(--f-mincho); font-size:1.3rem; font-weight:700; }
+.radio-close .art-nav{ margin-top:18px; max-width:46rem; }
+
+@media (max-width:900px){
+  .radio-latest{ grid-template-columns:1fr; gap:20px; }
+}
+
+@media (max-width:760px){
+  .radio-cover h1{ font-size:1.7rem; }
+  .radio-about{ font-size:1.06rem; line-height:1.95; }
+  .corner-list{ grid-template-columns:1fr; }
+  .corner{ padding:14px 0 16px; }
+  .radio-cm-copy{ font-size:1.08rem; }
+  .radio-close{ padding-block:26px 34px; }
+}

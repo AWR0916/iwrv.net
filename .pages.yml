@@ -180,3 +180,22 @@ content:
             required: true
             options:
               values: [/travel/castle/kawagoe/, /travel/castle/oshi/, /travel/castle/utsunomiya/, /travel/castle/maebashi/]
+  - name: radio-pinned
+    label: ラジオの特番（番組ページの「最新回」に手で出す回）
+    type: file
+    path: data/radio-pinned.json
+    format: json
+    fields:
+      - name: pinned
+        label: 特番 ※ふだんは空欄のまま。空欄なら最新回（【第N回】）が自動で出ます
+        type: object
+        fields:
+          - name: title
+            label: 番組名（例：年末特番）
+            type: string
+          - name: url
+            label: YouTube の URL（貼るだけ。消すと自動の最新回に戻ります）
+            type: string
+            pattern:
+              regex: '^(https://(youtu\.be/|(www\.|m\.)?youtube\.com/(watch\?(.*&)?v=|live/|shorts/))[A-Za-z0-9_-]{11}([?&#/].*)?)?$'
+              message: YouTube の動画のURLを貼ってください（例：https://youtu.be/xxxxxxxxxxx）。特番を出さないときは空欄
