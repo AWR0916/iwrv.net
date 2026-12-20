@@ -2,33 +2,28 @@
   "items": [
     {
       "date": "2026-12-19",
-      "displayDate": "2026.12.19",
       "text": "ラジオ番組「AlternativeRadio」の番組ページを公開",
       "href": "/radio/"
     },
-        {
+    {
+      "date": "2026-12-08",
+      "text": "動画『1000円で自宅クリスマスマーケットを再現したら、ドイツが統一された【自認マルクス】』公開",
+      "href": "https://youtu.be/SRM0VPMXtHA"
+    },
+    {
       "date": "2026-12-01",
-      "displayDate": "2026.12.01",
       "text": "旅行記「前橋城を歩く」を公開",
       "href": "/travel/castle/maebashi/"
     },
     {
       "date": "2026-11-29",
-      "displayDate": "2026.11.29",
       "text": "12月1週の配信スケジュールを公開",
       "href": "#programme"
     },
     {
       "date": "2026-10-05",
-      "displayDate": "2026.10.05",
       "text": "旅行記「宇都宮城を歩く」を公開",
       "href": "/travel/castle/utsunomiya/"
-    },
-    {
-      "date": "2026-09-17",
-      "displayDate": "2026.09.17",
-      "text": "旅行記「行田・忍城と石田堤を歩く」を公開",
-      "href": "/travel/castle/oshi/"
     }
   ]
 }
