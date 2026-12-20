@@ -249,11 +249,23 @@
     }).join(' ／ ');
   }
 
-  /* ---------------- 更新情報 ---------------- */
+  /* ---------------- 更新情報 ----------------
+     表示用の日付（2026.12.19）は date から作る（displayDate は読まない）。
+     日付の新しい順に並べ替えてから先頭5件を出す。同じ日付はファイルの順のまま */
+  var UPDATE_DATE = /^[0-9]{4}-[0-9]{2}-[0-9]{2}$/;
   function renderUpdates(data) {
     var items = Array.isArray(data.items)
-      ? data.items.filter(function (i) { return i.date && i.displayDate && i.text; }).slice(0, 5)
+      ? data.items.filter(function (i) {
+          return i && typeof i.date === 'string' && UPDATE_DATE.test(i.date) && i.text;
+        })
       : [];
+    items = items.map(function (item, index) { return { item: item, index: index }; })
+      .sort(function (a, b) {
+        if (a.item.date !== b.item.date) return a.item.date < b.item.date ? 1 : -1;
+        return a.index - b.index;
+      })
+      .map(function (x) { return x.item; })
+      .slice(0, 5);
     if (!items.length) return;
 
     var list = document.getElementById('updatesList');
@@ -267,7 +279,7 @@
 
       var time = document.createElement('time');
       time.dateTime = item.date;
-      time.textContent = item.displayDate;
+      time.textContent = item.date.replace(/-/g, '.');
 
       var arrow = el('span', 'arrow', '→');
       arrow.setAttribute('aria-hidden', 'true');

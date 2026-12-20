@@ -148,8 +148,13 @@ def check_updates(path, data):
                 datetime.date.fromisoformat(date)
             except ValueError:
                 error(path, where, f"date「{date}」は存在しない日付です")
-        if not is_text(item.get("displayDate")):
-            error(path, where, "displayDate がありません")
+        # displayDate は任意（サイトが date から作る。追加要件F）。残っている場合だけ date と同じ日か確かめる
+        display = item.get("displayDate")
+        if display is not None:
+            if not is_text(display):
+                error(path, where, "displayDate が文字列ではありません（不要なら消してください）")
+            elif is_text(date) and display != date.replace("-", "."):
+                error(path, where, f"displayDate「{display}」が date「{date}」と違う日です（不要なら消してください）")
         if not is_text(item.get("text")):
             error(path, where, "text がありません")
 

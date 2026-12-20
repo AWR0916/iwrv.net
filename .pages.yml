@@ -69,9 +69,33 @@ content:
             type: string
 
   - name: updates
-    label: 更新情報（コード表示）
+    label: 更新情報
     type: file
     path: data/updates.json
+    format: json
+    fields:
+      - name: items
+        label: 更新情報（最大5件。並び順はサイトが日付の新しい順に直します。スケジュール公開の行は最新の1件だけ）
+        type: object
+        list:
+          max: 5
+        fields:
+          - name: date
+            label: 日付
+            type: date
+            required: true
+            options:
+              format: yyyy-MM-dd
+          - name: text
+            label: 文章（例：12月4週の配信スケジュールを公開）
+            type: string
+            required: true
+          - name: href
+            label: "リンク先（番組表は #programme、サイト内は / から、外部は https:// から。空欄でもよい）"
+            type: string
+            pattern:
+              regex: '^(#\S*|/([^/\s]\S*)?|https://\S+)?$'
+              message: 「#」「/」「https://」のどれかで始まる形で入れてください
 
   - name: recommend
     label: おすすめ動画（トップの3件）
