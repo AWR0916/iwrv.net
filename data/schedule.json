@@ -1,51 +1,53 @@
 {
-  "period": "2026年12月3週",
-  "range": "2026.12.14 — 12.20",
+  "period": "2026年12月4週",
+  "range": "2026.12.21 — 12.27",
   "days": [
     {
-      "date": "14",
+      "date": "21",
       "dow": "MON",
       "time": "21:00",
-      "title": "AlternativeRadio #40",
+      "title": "AlternativeRadio #41",
       "genre": "ラジオ番組",
       "kind": "radio"
     },
     {
-      "date": "15",
+      "date": "22",
       "dow": "TUE",
-      "time": "20:00",
-      "title": "声劇コラボwith子乃星こぼねさん",
+      "time": "21:00",
+      "title": "年末最後の声劇コラボ to 子乃星こぼねさんchにて",
       "genre": "声劇",
       "kind": "act"
     },
     {
-      "date": "16",
+      "date": "23",
       "dow": "WED",
       "off": "おやすみ"
     },
     {
-      "date": "17",
+      "date": "24",
       "dow": "THU",
       "off": "おやすみ"
     },
     {
-      "date": "18",
+      "date": "25",
       "dow": "FRI",
-      "time": "21:00",
-      "title": "霞が関文学早押しクイズ90'sアニソン編",
-      "genre": "コラボ",
-      "kind": "sp"
+      "off": "たぶんおやすみ"
     },
     {
-      "date": "19",
+      "date": "26",
       "dow": "SAT",
-      "time": "20:00",
-      "title": "大切なお知らせ",
+      "time": "21:00",
+      "title": "\"RU\"COUNTDOWN TV 2026",
+      "genre": "歌枠",
       "kind": "sp"
     },
     {
-      "date": "20",
+      "date": "27",
       "dow": "SUN",
+      "time": "21:00",
+      "title": "Vtuberサバイバル部年末特番 一致するまで終われまテンSP",
+      "genre": "バラエティ",
+      "kind": "sp",
       "off": "未定"
     }
   ]
