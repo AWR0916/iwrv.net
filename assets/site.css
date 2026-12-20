@@ -549,7 +549,6 @@ a.sr-only:focus, a.sr-only:focus-visible{
   .door:last-child{ border-bottom:0; }
   .door-fig{ aspect-ratio:1/1; align-self:start; }
   .door:nth-child(1) .door-fig img{ object-position:24% 50%; } /* 正方形ではドット絵の本人と吹き出しを見せる */
-  .door:nth-child(3) .door-fig img{ object-position:86% 40%; } /* 正方形では告知画像の右側にいる本人を見せる */
   .door-verb{ font-size:1.6rem; letter-spacing:.1em; margin-top:0; }
   .door-title{ font-size:1rem; margin-top:2px; }
   .door-text{ font-size:.88rem; line-height:1.8; margin-top:6px; }
