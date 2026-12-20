@@ -91,7 +91,7 @@ content:
             type: string
             required: true
           - name: href
-            label: リンク先（番組表は #programme、サイト内は / から、外部は https:// から。空欄でもよい）
+            label: "リンク先（番組表は #programme、サイト内は / から、外部は https:// から。空欄でもよい）"
             type: string
             pattern:
               regex: '^(#\S*|/([^/\s]\S*)?|https://\S+)?$'
