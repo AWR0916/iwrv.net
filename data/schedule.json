@@ -1,53 +1,55 @@
 {
-  "period": "2026年12月4週",
-  "range": "2026.12.21 — 12.27",
+  "period": "2026年12月5週",
+  "range": "2026.12.28 — 01.03",
   "days": [
     {
-      "date": "21",
+      "date": "28",
       "dow": "MON",
       "time": "21:00",
-      "title": "AlternativeRadio #41",
+      "title": "AlternativeRadio #42 年末SP",
       "genre": "ラジオ番組",
       "kind": "radio"
     },
     {
-      "date": "22",
+      "date": "29",
       "dow": "TUE",
-      "time": "21:00",
-      "title": "年末最後の声劇コラボ to 子乃星こぼねさんchにて",
-      "genre": "声劇",
-      "kind": "act"
-    },
-    {
-      "date": "23",
-      "dow": "WED",
-      "off": "おやすみ"
-    },
-    {
-      "date": "24",
-      "dow": "THU",
-      "off": "おやすみ"
-    },
-    {
-      "date": "25",
-      "dow": "FRI",
-      "off": "たぶんおやすみ"
-    },
-    {
-      "date": "26",
-      "dow": "SAT",
-      "time": "21:00",
-      "title": "\"RU\"COUNTDOWN TV 2026",
-      "genre": "歌枠",
+      "time": "14:00",
+      "title": "シーガルメンバーでガーティックフォンコラボ！",
+      "genre": "お絵かき",
       "kind": "sp"
+    },
+    {
+      "date": "30",
+      "dow": "WED",
+      "time": "21:00",
+      "title": "年忘れ！参加型ジグソーパズル大会！",
+      "genre": "ゲーム",
+      "kind": "game"
+    },
+    {
+      "date": "31",
+      "dow": "THU",
+      "title": "NowLodingが終わらない 終わらせるまで年越せないSP",
+      "genre": "ゲーム",
+      "kind": "game"
+    },
+    {
+      "date": "1",
+      "dow": "FRI",
+      "off": "元旦はおやすみ！"
+    },
+    {
+      "date": "2",
+      "dow": "SAT",
+      "time": "15:00",
+      "title": "シーガルメンズ+かもめでINSIDE並走コラボ",
+      "genre": "ゲーム",
+      "kind": "game"
     },
     {
       "date": "27",
       "dow": "SUN",
-      "time": "21:00",
-      "title": "Vtuberサバイバル部年末特番 一致するまで終われまテンSP",
-      "genre": "バラエティ",
-      "kind": "sp"
+      "off": "未定"
     }
   ]
 }
