@@ -21,6 +21,8 @@ import json
 import os
 import re
 import sys
+import time
+import urllib.error
 import urllib.request
 import xml.etree.ElementTree as ET
 
@@ -29,6 +31,7 @@ FEED_URL = "https://www.youtube.com/feeds/videos.xml?playlist_id=" + PLAYLIST_ID
 DATA_PATH = "data/radio.json"
 MAX_BYTES = 2 * 1024 * 1024
 TIMEOUT_S = 20
+RETRY_WAITS_S = (10, 30)  # YouTube側の一時的な不調（503など）のとき、待ってから読み直す秒数
 RECENT_COUNT = 3  # バックナンバーに並べる、最新回の前の回数
 
 NS = {
@@ -59,6 +62,25 @@ def fetch_feed():
     if len(raw) > MAX_BYTES:
         raise RuntimeError("フィードが大きすぎます")
     return raw
+
+
+def is_temporary(e):
+    """少し待てば直りそうな失敗か（サーバー側の5xx、混雑の429、接続の失敗や時間切れ）。"""
+    if isinstance(e, urllib.error.HTTPError):
+        return e.code == 429 or e.code >= 500
+    return isinstance(e, OSError)  # URLError と TimeoutError を含む
+
+
+def fetch_feed_with_retry():
+    for wait in RETRY_WAITS_S:
+        try:
+            return fetch_feed()
+        except Exception as e:
+            if not is_temporary(e):
+                raise
+            log(f"フィードを読めませんでした（{type(e).__name__}: {e}）。{wait}秒待って読み直します")
+            time.sleep(wait)
+    return fetch_feed()
 
 
 def episode_no(title):
@@ -136,7 +158,7 @@ def main():
         return fail("使い方: update_radio_latest.py check|write [ルート]")
 
     try:
-        raw = fetch_feed()
+        raw = fetch_feed_with_retry()
         entries = parse_entries(raw)
     except Exception as e:  # 読めないときは何も書き換えない（REQ-R14）
         return fail(f"再生リストのフィードを読めませんでした（{type(e).__name__}: {e}）。data/radio.json は変えていません")

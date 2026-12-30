@@ -58,10 +58,12 @@ jobs:
           PYTHONIOENCODING: utf-8
         run: python3 -I .github/scripts/update_radio_latest.py write .
 
-      - name: Check site data
+      # 検査するのは、このジョブが書き換える data/radio.json だけ。
+      # 番組表などの書きもれは「Site data check」が知らせるので、ここでは止めない（ADR-001）
+      - name: Check data/radio.json
         env:
           PYTHONIOENCODING: utf-8
-        run: python3 -I .github/scripts/check_site_data.py .
+        run: python3 -I .github/scripts/check_site_data.py . data/radio.json
 
       - name: Commit and push (only data/radio.json)
         run: |
