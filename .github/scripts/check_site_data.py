@@ -5,7 +5,9 @@ docs/site-editor/requirements.md の「データ構造（JSONスキーマ案）�
 docs/radio/requirements.md（ラジオの2ファイル）に合わせている。
 Python の標準ライブラリだけを使う。問題があれば日本語で場所と内容を出し、終了コード1で終わる。
 
-使い方: python3 .github/scripts/check_site_data.py [リポジトリのルート]
+使い方: python3 .github/scripts/check_site_data.py [リポジトリのルート] [検査するファイル ...]
+  ファイルを書かなければ全部を検査する。「data/radio.json」のように書くと、そのファイルだけを検査する
+  （ラジオの自動更新が、番組表など別のファイルの書きもれで止まらないようにするため）
 """
 
 import datetime
@@ -329,34 +331,35 @@ def check_radio_pinned(path, data):
         error(path, "pinned", f"url「{url}」から YouTube の動画IDを取り出せません（例: https://youtu.be/xxxxxxxxxxx）")
 
 
+CHECKS = [
+    ("data/schedule.json", lambda path, data, root: check_schedule(path, data)),
+    ("data/updates.json", lambda path, data, root: check_updates(path, data)),
+    ("data/recommend.json", lambda path, data, root: check_recommend(path, data)),
+    ("data/works.json", lambda path, data, root: check_works(path, data)),
+    ("data/travel.json", check_travel),
+    ("data/radio.json", lambda path, data, root: check_radio(path, data)),
+    ("data/radio-pinned.json", lambda path, data, root: check_radio_pinned(path, data)),
+]
+
+
 def main():
     root = sys.argv[1] if len(sys.argv) > 1 else "."
-    schedule = load(root, "data/schedule.json")
-    if schedule is not None:
-        check_schedule("data/schedule.json", schedule)
-    updates = load(root, "data/updates.json")
-    if updates is not None:
-        check_updates("data/updates.json", updates)
-    recommend = load(root, "data/recommend.json")
-    if recommend is not None:
-        check_recommend("data/recommend.json", recommend)
-    works = load(root, "data/works.json")
-    if works is not None:
-        check_works("data/works.json", works)
-    travel = load(root, "data/travel.json")
-    if travel is not None:
-        check_travel("data/travel.json", travel, root)
-    radio = load(root, "data/radio.json")
-    if radio is not None:
-        check_radio("data/radio.json", radio)
-    radio_pinned = load(root, "data/radio-pinned.json")
-    if radio_pinned is not None:
-        check_radio_pinned("data/radio-pinned.json", radio_pinned)
+    all_paths = [path for path, _ in CHECKS]
+    targets = sys.argv[2:] or all_paths
+    for path in targets:
+        if path not in all_paths:  # 名前の書き間違いで、何も検査せずに通るのを防ぐ
+            error(path, "指定", f"検査できるファイルではありません（{'・'.join(all_paths)} のどれか）")
+    for path, check in CHECKS:
+        if path not in targets:
+            continue
+        data = load(root, path)
+        if data is not None:
+            check(path, data, root)
 
     if errors:
         print(f"\n検査で {len(errors)} 件の問題が見つかりました。")
         return 1
-    print("data/schedule.json・data/updates.json・data/recommend.json・data/works.json・data/travel.json・data/radio.json・data/radio-pinned.json の検査に通りました。")
+    print("・".join(targets) + " の検査に通りました。")
     return 0
 
 
